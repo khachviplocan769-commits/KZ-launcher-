@@ -74,7 +74,7 @@ void bigcore_set_affinity(void) {
      * affinity, otherwise sched_setaffinity can fail with EINVAL.
      */
     if (sched_getaffinity(0, sizeof(allowed_affinity_set), &allowed_affinity_set) != 0) {
-        fprintf(stderr, "bigcore: cannot read allowed CPU mask: %s; keeping scheduler affinity\\n", strerror(errno));
+        fprintf(stderr, "bigcore: cannot read allowed CPU mask: %s; keeping scheduler affinity\n", strerror(errno));
         return;
     }
 
