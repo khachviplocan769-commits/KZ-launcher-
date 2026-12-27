@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -87,18 +88,18 @@ object KzAccountCard {
 @androidx.compose.runtime.Composable
 private fun AccountCardContent(account: KzAccountCard.AccountState) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         color = Color(0xB8171321),
         modifier = Modifier
-            .padding(horizontal = 12.dp, vertical = 5.dp)
-            .border(1.dp, Color(0x55C7A8FF), RoundedCornerShape(16.dp))
+            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .border(1.dp, Color(0x445A4778), RoundedCornerShape(12.dp))
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .background(Color(0x221D152B))
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AndroidView(
                 factory = { context ->
@@ -107,21 +108,23 @@ private fun AccountCardContent(account: KzAccountCard.AccountState) {
                     }
                 },
                 update = { imageView -> imageView.setImageDrawable(account.avatar) },
-                modifier = Modifier.size(40.dp)
+                modifier = Modifier.size(34.dp)
             )
-            Text(
-                text = account.username,
-                color = Color(0xFFF3EDFF),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            account.accountType?.let { type ->
+            Column(
+                verticalArrangement = Arrangement.spacedBy(1.dp)
+            ) {
                 Text(
-                    text = type,
+                    text = account.username,
+                    color = Color(0xFFF3EDFF),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = account.accountType ?: "Tài khoản Minecraft",
                     color = Color(0xFFB9A9D2),
-                    fontSize = 10.sp,
+                    fontSize = 8.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
