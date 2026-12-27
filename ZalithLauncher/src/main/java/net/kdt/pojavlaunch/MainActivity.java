@@ -113,6 +113,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private Version minecraftVersion;
 
     private ViewGameMenuBinding mGameMenuBinding;
+    private android.widget.LinearLayout mKzAssistantActions;
+    private android.widget.TextView mKzAssistantHeader;
+    private android.view.View mKzAssistantPanel;
+    private boolean mKzAssistantCollapsed = false;
+
     private ViewControlMenuBinding mControlSettingsBinding;
     private MenuSettingsInitListener mMenuSettingsInitListener;
     boolean isInEditor;
@@ -458,6 +463,132 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 })
                 .setNegativeButton("Đóng", null)
                 .show();
+    }
+
+
+    private int kzDp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private android.widget.TextView createKzAssistantAction(String label, Runnable action) {
+        android.widget.TextView button = new android.widget.TextView(this);
+        button.setText(label);
+        button.setTextColor(android.graphics.Color.WHITE);
+        button.setTextSize(13);
+        button.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        button.setPadding(kzDp(12), kzDp(10), kzDp(8), kzDp(10));
+        android.graphics.drawable.GradientDrawable background = new android.graphics.drawable.GradientDrawable();
+        background.setColor(android.graphics.Color.rgb(48, 43, 67));
+        background.setCornerRadius(kzDp(9));
+        button.setBackground(background);
+        android.widget.LinearLayout.LayoutParams params = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = kzDp(5);
+        button.setLayoutParams(params);
+        button.setOnClickListener(v -> action.run());
+        return button;
+    }
+
+    private void toggleKzGameAssistant() {
+        if (mKzAssistantPanel != null) {
+            ((android.view.ViewGroup) mKzAssistantPanel.getParent()).removeView(mKzAssistantPanel);
+            mKzAssistantPanel = null;
+            return;
+        }
+
+        android.widget.FrameLayout host = binding.contentFrame;
+        android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+        panel.setPadding(kzDp(8), kzDp(8), kzDp(8), kzDp(8));
+        panel.setElevation(kzDp(12));
+        android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable();
+        panelBg.setColor(android.graphics.Color.rgb(25, 22, 36));
+        panelBg.setCornerRadius(kzDp(13));
+        panelBg.setStroke(kzDp(1), android.graphics.Color.rgb(130, 85, 220));
+        panel.setBackground(panelBg);
+
+        android.widget.LinearLayout header = new android.widget.LinearLayout(this);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        header.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        header.setPadding(kzDp(8), kzDp(5), kzDp(4), kzDp(5));
+        header.setBackgroundColor(android.graphics.Color.rgb(73, 48, 112));
+
+        mKzAssistantHeader = new android.widget.TextView(this);
+        mKzAssistantHeader.setText("✦ KZ GAME ASSISTANT  ⋮");
+        mKzAssistantHeader.setTextColor(android.graphics.Color.WHITE);
+        mKzAssistantHeader.setTextSize(12);
+        mKzAssistantHeader.setTypeface(null, android.graphics.Typeface.BOLD);
+        mKzAssistantHeader.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        header.addView(mKzAssistantHeader, new android.widget.LinearLayout.LayoutParams(0, kzDp(34), 1));
+
+        android.widget.TextView close = new android.widget.TextView(this);
+        close.setText("×");
+        close.setTextColor(android.graphics.Color.WHITE);
+        close.setTextSize(22);
+        close.setGravity(android.view.Gravity.CENTER);
+        header.addView(close, new android.widget.LinearLayout.LayoutParams(kzDp(32), kzDp(34)));
+        close.setOnClickListener(v -> {
+            if (mKzAssistantPanel != null) {
+                host.removeView(mKzAssistantPanel);
+                mKzAssistantPanel = null;
+            }
+        });
+        panel.addView(header);
+
+        mKzAssistantActions = new android.widget.LinearLayout(this);
+        mKzAssistantActions.setOrientation(android.widget.LinearLayout.VERTICAL);
+        mKzAssistantActions.addView(createKzAssistantAction("▣  Chụp ảnh màn hình", this::captureInGameScreenshot));
+        mKzAssistantActions.addView(createKzAssistantAction("●  Quay / dừng video", this::toggleInGameRecorder));
+        mKzAssistantActions.addView(createKzAssistantAction("▤  Thông tin hiệu năng", this::showKzPerformanceInfo));
+        mKzAssistantActions.addView(createKzAssistantAction("▶  Thư viện ảnh & video", this::openKzMediaLibrary));
+        panel.addView(mKzAssistantActions);
+
+        android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(
+                kzDp(210), android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.TOP | android.view.Gravity.START);
+        params.leftMargin = kzDp(12);
+        params.topMargin = kzDp(90);
+        host.addView(panel, params);
+        mKzAssistantPanel = panel;
+        mKzAssistantCollapsed = false;
+
+        final float[] down = new float[2];
+        final int[] origin = new int[2];
+        final boolean[] dragged = new boolean[1];
+        header.setOnTouchListener((view, event) -> {
+            android.widget.FrameLayout.LayoutParams lp =
+                    (android.widget.FrameLayout.LayoutParams) panel.getLayoutParams();
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    down[0] = event.getRawX();
+                    down[1] = event.getRawY();
+                    origin[0] = lp.leftMargin;
+                    origin[1] = lp.topMargin;
+                    dragged[0] = false;
+                    return true;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    int dx = (int) (event.getRawX() - down[0]);
+                    int dy = (int) (event.getRawY() - down[1]);
+                    if (Math.abs(dx) + Math.abs(dy) > kzDp(5)) dragged[0] = true;
+                    if (dragged[0]) {
+                        int maxX = Math.max(0, host.getWidth() - panel.getWidth());
+                        int maxY = Math.max(0, host.getHeight() - panel.getHeight());
+                        lp.leftMargin = Math.max(0, Math.min(maxX, origin[0] + dx));
+                        lp.topMargin = Math.max(0, Math.min(maxY, origin[1] + dy));
+                        panel.setLayoutParams(lp);
+                    }
+                    return true;
+                case android.view.MotionEvent.ACTION_UP:
+                    if (!dragged[0]) {
+                        mKzAssistantCollapsed = !mKzAssistantCollapsed;
+                        mKzAssistantActions.setVisibility(mKzAssistantCollapsed ? android.view.View.GONE : android.view.View.VISIBLE);
+                    }
+                    return true;
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    return true;
+            }
+            return false;
+        });
     }
 
     private void showKzPerformanceInfo() {
@@ -808,6 +939,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.gameKzScreenshot.setOnClickListener(v -> captureInGameScreenshot());
             this.binding.gameKzMediaLibrary.setOnClickListener(v -> openKzMediaLibrary());
             this.binding.gameKzPerformance.setOnClickListener(v -> showKzPerformanceInfo());
+            this.binding.gameKzAssistant.setOnClickListener(v -> {
+                toggleKzGameAssistant();
+                binding.mainDrawerOptions.closeDrawer(binding.mainNavigationView);
+            });
             this.binding.gameSpotifyPrevious.setOnClickListener(v -> {
                 SpotifyMediaController.previous(SpotifyMediaController.getController(MainActivity.this));
                 refreshInGameSpotify();
