@@ -235,6 +235,15 @@
                         android:textColor="@color/settings_category"
                         android:textSize="@dimen/_11ssp" />
 
+                    <ImageView
+                        android:id="@+id/spotify_album_art"
+                        android:layout_width="@dimen/_64sdp"
+                        android:layout_height="@dimen/_64sdp"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_minecraft"
+                        android:contentDescription="Spotify album artwork" />
+
                     <TextView
                         android:id="@+id/spotify_track_title"
                         android:layout_width="match_parent"
