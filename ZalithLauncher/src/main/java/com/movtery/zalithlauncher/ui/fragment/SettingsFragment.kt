@@ -286,6 +286,9 @@ private fun SettingsComposeContent(
                     modifier = Modifier.fillMaxSize(),
                     factory = { context ->
                         ViewPager2(context).apply {
+                            // FragmentStateAdapter requires a stable, non-NO_ID container ID.
+                            id = View.generateViewId()
+                            isSaveEnabled = true
                             orientation = ViewPager2.ORIENTATION_HORIZONTAL
                             isUserInputEnabled = false
                             offscreenPageLimit = 1
