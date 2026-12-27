@@ -224,6 +224,7 @@ class ClientDownloadFragment :
                         "Minecraft: ${project.supportedVersions}\nLoader: ${project.loader}"
                 )
                 .setPositiveButton(R.string.generic_open) { _, _ -> openExternal(project.downloadUrl) }
+                .setNeutralButton("GitHub source") { _, _ -> openExternal("https://github.com/${project.repository}") }
                 .setNegativeButton(R.string.generic_cancel, null)
                 .show()
             return
@@ -238,6 +239,7 @@ class ClientDownloadFragment :
                 val (release, asset) = assets[index]
                 installAsset(project, release, asset)
             }
+            .setNeutralButton("GitHub source") { _, _ -> openExternal("https://github.com/${project.repository}") }
             .setNegativeButton(R.string.generic_cancel, null)
             .show()
     }
