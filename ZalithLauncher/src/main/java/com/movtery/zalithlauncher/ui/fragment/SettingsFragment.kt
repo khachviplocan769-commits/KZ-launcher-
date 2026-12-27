@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -145,7 +145,7 @@ private fun SettingsComposeContent(
             (0..5).filterNot { it in this }.forEach(::add)
         }
     }
-    val navItemHeightPx = with(LocalDensity.current) { 56.dp.toPx() }
+    // One item plus its spacing; reorder only after crossing a complete row.\n    val navItemHeightPx = with(LocalDensity.current) { 68.dp.toPx() }
     var draggedPage by remember { mutableIntStateOf(-1) }
     var navDragDistance by remember { mutableFloatStateOf(0f) }
 
@@ -199,7 +199,7 @@ private fun SettingsComposeContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .pointerInput(pageIndex) {
-                                detectDragGesturesAfterLongPress(
+                                detectDragGestures(
                                     onDragStart = {
                                         draggedPage = pageIndex
                                         navDragDistance = 0f
