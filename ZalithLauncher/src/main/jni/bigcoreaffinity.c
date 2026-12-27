@@ -92,21 +92,17 @@ void bigcore_set_affinity(void) {
         }
 
         detected_cores++;
+        /* Rank only CPUs the Android process is actually allowed to use. */
+        if (!CPU_ISSET(cpu, &allowed_affinity_set)) continue;
+
         if (frequency > max_frequency) {
             max_frequency = frequency;
             CPU_ZERO(&bigcore_affinity_set);
-            CPU_ZERO(&bigcore_affinity_set);
-            if (CPU_ISSET(cpu, &allowed_affinity_set)) {
-                CPU_SET(cpu, &bigcore_affinity_set);
-                selected_cores = 1;
-            } else {
-                selected_cores = 0;
-            }
+            CPU_SET(cpu, &bigcore_affinity_set);
+            selected_cores = 1;
         } else if (frequency == max_frequency) {
-            if (CPU_ISSET(cpu, &allowed_affinity_set)) {
-                CPU_SET(cpu, &bigcore_affinity_set);
-                selected_cores++;
-            }
+            CPU_SET(cpu, &bigcore_affinity_set);
+            selected_cores++;
         }
     }
 
