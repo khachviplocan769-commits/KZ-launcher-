@@ -27,6 +27,7 @@ import com.movtery.zalithlauncher.ui.compose.KzHomeHeader;
 import com.movtery.zalithlauncher.ui.compose.KzLaunchButton;
 import com.movtery.zalithlauncher.ui.compose.KzQuickActions;
 import com.movtery.zalithlauncher.ui.compose.KzSpotifyCard;
+import com.movtery.zalithlauncher.ui.compose.KzVersionSelector;
 import com.movtery.zalithlauncher.feature.version.Version;
 import com.movtery.zalithlauncher.feature.version.utils.VersionIconUtils;
 import com.movtery.zalithlauncher.feature.version.VersionInfo;
@@ -64,6 +65,7 @@ public class MainMenuFragment extends FragmentWithAnim {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentLauncherBinding.inflate(getLayoutInflater());
         KzHomeHeader.install(binding.kzHomeHeader);
+        KzVersionSelector.install(binding.versionContent);
         accountViewWrapper = new AccountViewWrapper(this, binding.viewAccount);
         accountViewWrapper.refreshAccountInfo();
         return binding.getRoot();
@@ -136,9 +138,6 @@ public class MainMenuFragment extends FragmentWithAnim {
         );
         refreshSpotifyPlayer();
 
-        binding.versionName.setSelected(true);
-        binding.versionInfo.setSelected(true);
-
         refreshCurrentVersion();
     }
 
@@ -164,23 +163,19 @@ public class MainMenuFragment extends FragmentWithAnim {
     private void refreshCurrentVersion() {
         Version version = VersionsManager.INSTANCE.getCurrentVersion();
 
-        int versionInfoVisibility;
         if (version != null) {
-            binding.versionName.setText(version.getVersionName());
             VersionInfo versionInfo = version.getVersionInfo();
-            if (versionInfo != null) {
-                binding.versionInfo.setText(versionInfo.getInfoString());
-                versionInfoVisibility = View.VISIBLE;
-            } else versionInfoVisibility = View.GONE;
-
+            KzVersionSelector.update(
+                    version.getVersionName(),
+                    versionInfo != null ? versionInfo.getInfoString() : null
+            );
             new VersionIconUtils(version).start(binding.versionIcon);
             binding.managerProfileButton.setVisibility(View.VISIBLE);
         } else {
-            binding.versionName.setText(R.string.version_no_versions);
+            KzVersionSelector.update(getString(R.string.version_no_versions), null);
+            binding.versionIcon.setImageResource(R.drawable.ic_minecraft);
             binding.managerProfileButton.setVisibility(View.GONE);
-            versionInfoVisibility = View.GONE;
         }
-        binding.versionInfo.setVisibility(versionInfoVisibility);
     }
 
     @Subscribe()
