@@ -49,8 +49,8 @@ static int bigcore_read_max_frequency(unsigned int cpu_core, unsigned long *freq
     if (errno != 0 || end == freq_buffer || parsed == 0) {
         return 0;
     }
-    while (*end != '\\0' && isspace((unsigned char) *end)) end++;
-    if (*end != '\\0') return 0;
+    while (*end != '\0' && isspace((unsigned char) *end)) end++;
+    if (*end != '\0') return 0;
 
     *frequency = parsed;
     return 1;
