@@ -85,6 +85,17 @@ class KzScreenRecorderService : Service() {
     private fun startRecording(resultCode: Int, data: Intent) {
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = manager.getMediaProjection(resultCode, data)
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_RECORDING, false).apply()
+        if (getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_FLOATING_ENABLED, false)) {
+            showFloatingButton()
+        } else {
+            startCapture()
+        }
+    }
+
+    private fun startCapture() {
+        if (recorder != null || projection == null) return
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION")
         (getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
@@ -115,12 +126,13 @@ class KzScreenRecorderService : Service() {
         startedAt = System.currentTimeMillis()
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(KEY_RECORDING, true).putString(KEY_LAST_FILE, output.absolutePath).apply()
+        timerView?.text = "● 00:00"
+        handler.removeCallbacks(timerTask)
         handler.post(timerTask)
-        if (getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_FLOATING_ENABLED, false)) showFloatingButton()
     }
 
     private fun showFloatingButton() {
-        if (floatingView != null || recorder == null || !Settings.canDrawOverlays(this)) return
+        if (floatingView != null || projection == null || !Settings.canDrawOverlays(this)) return
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -139,11 +151,11 @@ class KzScreenRecorderService : Service() {
             setPadding(3, 2, 3, 2)
         }
         val stop = TextView(this).apply {
-            text = "DỪNG & LƯU"
+            text = if (recorder == null) "● BẮT ĐẦU QUAY" else "DỪNG & LƯU"
             textSize = 10f
             setTextColor(0xFFFFD7D7.toInt())
             setPadding(3, 5, 3, 2)
-            setOnClickListener { stopRecording() }
+            setOnClickListener { if (recorder == null) startCapture() else stopRecording() }
         }
         root.addView(timerView)
         root.addView(stop)
