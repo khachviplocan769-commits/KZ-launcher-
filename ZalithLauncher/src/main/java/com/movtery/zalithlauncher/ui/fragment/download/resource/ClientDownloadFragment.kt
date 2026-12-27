@@ -97,6 +97,7 @@ class ClientDownloadFragment :
             }
         }.ended(TaskExecutors.getAndroidUI()) { result ->
             loading = false
+            if (!isAdded || view == null) return@ended
             projects.clear()
             projects.addAll(result.orEmpty())
             filterProjects()
@@ -105,7 +106,9 @@ class ClientDownloadFragment :
             loading = false
             Tools.showErrorRemote(error)
             TaskExecutors.runInUIThread {
-                showStatus(getString(R.string.download_search_failed))
+                if (isAdded && view != null) {
+                    showStatus(getString(R.string.download_search_failed))
+                }
             }
         }.execute()
     }
