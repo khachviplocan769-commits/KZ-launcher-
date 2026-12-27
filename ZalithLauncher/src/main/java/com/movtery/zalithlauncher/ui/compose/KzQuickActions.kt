@@ -120,8 +120,8 @@ private fun QuickActionsContent(
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         actions.forEach { item ->
             QuickAction(
@@ -161,18 +161,18 @@ private fun QuickAction(
         modifier = modifier
             .onSizeChanged { onItemSize(it.width) }
             .background(
-                if (isDragging) Color(0x664B3470) else Color(0x331B1728),
-                RoundedCornerShape(11.dp)
+                if (isDragging) Color(0x664B3470) else Color(0x221B1728),
+                RoundedCornerShape(8.dp)
             )
             .border(
-                1.dp,
-                if (isDragging) Color(0xFFB58CFF) else Color(0x33C7A8FF),
-                RoundedCornerShape(11.dp)
+                0.7.dp,
+                if (isDragging) Color(0xFFB58CFF) else Color(0x227C6B99),
+                RoundedCornerShape(8.dp)
             )
             .combinedClickable(onClick = item.onClick, onLongClick = item.onLongClick)
-            .padding(horizontal = 2.dp, vertical = 5.dp),
+            .padding(horizontal = 1.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         Text(
             text = "⠿",
@@ -187,19 +187,22 @@ private fun QuickAction(
                     }
                 )
             },
-            color = Color(0xFF9183A8),
-            fontSize = 8.sp
+            color = Color(0xFF817493),
+            fontSize = 6.sp,
+            lineHeight = 7.sp
         )
         Text(
             text = item.glyph,
             color = Color(0xFFD7BFFF),
-            fontSize = 14.sp,
+            fontSize = 12.sp,
+            lineHeight = 13.sp,
             fontWeight = FontWeight.SemiBold
         )
         Text(
             text = item.label,
             color = Color(0xFFEAE3F6),
-            fontSize = 8.sp,
+            fontSize = 7.sp,
+            lineHeight = 8.sp,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
             maxLines = 1
