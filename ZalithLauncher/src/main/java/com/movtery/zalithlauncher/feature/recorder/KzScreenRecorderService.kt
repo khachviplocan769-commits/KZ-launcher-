@@ -135,8 +135,8 @@ class KzScreenRecorderService : Service() {
         } catch (error: Exception) {
             try { display?.release() } catch (_: Exception) { }
             display = null
-            try { mediaRecorder.reset() } catch (_: Exception) { }
-            try { mediaRecorder.release() } catch (_: Exception) { }
+            try { recorder?.reset() } catch (_: Exception) { }
+            try { recorder?.release() } catch (_: Exception) { }
             recorder = null
             getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putBoolean(KEY_RECORDING, false).apply()
