@@ -255,7 +255,7 @@ class ClientDownloadFragment :
                 AlertDialog.Builder(requireContext())
                     .setTitle("Replace existing client?")
                     .setMessage("${asset.fileName} đã tồn tại. Ghi đè bằng bản ${release.tag}?")
-                    .setPositiveButton(R.string.generic_open) { _, _ ->
+                    .setPositiveButton(R.string.generic_confirm) { _, _ ->
                         downloadAsset(project, release, asset, target)
                     }
                     .setNegativeButton(R.string.generic_cancel, null)
