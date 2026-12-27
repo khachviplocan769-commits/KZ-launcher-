@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object KzSpotifyCard {
-    private data class PlayerState(
+    data class PlayerState(
         val title: String = "Spotify chưa phát nhạc",
         val artist: String = "Mở Spotify để chọn bài hát",
         val artwork: Bitmap? = null,
