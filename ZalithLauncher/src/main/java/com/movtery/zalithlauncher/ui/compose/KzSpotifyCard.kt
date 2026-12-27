@@ -95,15 +95,15 @@ private fun SpotifyCardContent(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(16.dp),
+            .padding(horizontal = 10.dp, vertical = 2.dp),
+        shape = RoundedCornerShape(12.dp),
         color = Color(0xCC171321)
     ) {
         Column(
             modifier = Modifier
-                .border(1.dp, Color(0x55C7A8FF), RoundedCornerShape(16.dp))
-                .padding(11.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .border(1.dp, Color(0x445A4778), RoundedCornerShape(12.dp))
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -111,28 +111,28 @@ private fun SpotifyCardContent(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "KZ MUSIC  •  SPOTIFY",
+                    text = "KZ MUSIC • SPOTIFY",
                     color = Color(0xFFD7BFFF),
-                    fontSize = 10.sp,
+                    fontSize = 8.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
+                    letterSpacing = 0.6.sp
                 )
                 Text(
                     text = if (player.hasAccess) "CONNECTED" else "NOT CONNECTED",
                     color = if (player.hasAccess) Color(0xFF9DE6B1) else Color(0xFFB9A9D2),
-                    fontSize = 8.sp,
+                    fontSize = 7.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(11.dp))
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(8.dp))
                         .background(
                             Brush.linearGradient(
                                 listOf(Color(0xFF49316B), Color(0xFF211A30))
@@ -148,17 +148,17 @@ private fun SpotifyCardContent(
                             contentScale = ContentScale.Crop
                         )
                     } else {
-                        Text("♫", color = Color(0xFFE4D4FF), fontSize = 21.sp)
+                        Text("♫", color = Color(0xFFE4D4FF), fontSize = 17.sp)
                     }
                 }
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                    verticalArrangement = Arrangement.spacedBy(1.dp)
                 ) {
                     Text(
                         text = player.title,
                         color = Color(0xFFF3EDFF),
-                        fontSize = 13.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -166,25 +166,25 @@ private fun SpotifyCardContent(
                     Text(
                         text = player.artist,
                         color = Color(0xFFB9A9D2),
-                        fontSize = 10.sp,
+                        fontSize = 8.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         PlayerControl("◀|", onPrevious)
                         PlayerControl(if (player.isPlaying) "Ⅱ" else "▶", onToggle, emphasized = true)
                         PlayerControl("|▶", onNext)
                         Text(
-                            text = if (player.hasAccess) "Mở Spotify" else "Cấp quyền",
+                            text = if (player.hasAccess) "Spotify" else "Cấp quyền",
                             color = Color(0xFFD7BFFF),
-                            fontSize = 9.sp,
+                            fontSize = 8.sp,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(6.dp))
                                 .clickable(onClick = onConnect)
-                                .padding(horizontal = 7.dp, vertical = 6.dp)
+                                .padding(horizontal = 5.dp, vertical = 3.dp)
                         )
                     }
                 }
@@ -201,17 +201,17 @@ private fun PlayerControl(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(6.dp))
             .background(if (emphasized) Color(0xFF7650A8) else Color(0x332A2437))
-            .border(1.dp, Color(0x44C7A8FF), RoundedCornerShape(8.dp))
+            .border(1.dp, Color(0x334A3D5E), RoundedCornerShape(6.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 7.dp, vertical = 5.dp),
+            .padding(horizontal = 5.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
             color = Color(0xFFF3EDFF),
-            fontSize = 10.sp,
+            fontSize = 8.sp,
             fontWeight = FontWeight.SemiBold
         )
     }
