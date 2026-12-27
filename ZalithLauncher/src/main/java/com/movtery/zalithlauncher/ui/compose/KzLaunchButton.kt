@@ -5,7 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -41,24 +41,24 @@ private fun LaunchButtonContent(label: String, onLaunch: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 46.dp)
+            .height(40.dp)
             .background(
                 Brush.horizontalGradient(
                     listOf(Color(0xFF8D55E9), Color(0xFF6335B7), Color(0xFF48258C))
                 ),
-                RoundedCornerShape(13.dp)
+                RoundedCornerShape(11.dp)
             )
-            .border(1.dp, Color(0x66E5D3FF), RoundedCornerShape(13.dp))
+            .border(1.dp, Color(0x66E5D3FF), RoundedCornerShape(11.dp))
             .clickable(onClick = onLaunch)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
             color = Color.White,
-            fontSize = 13.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp,
+            letterSpacing = 0.6.sp,
             textAlign = TextAlign.Center
         )
     }
