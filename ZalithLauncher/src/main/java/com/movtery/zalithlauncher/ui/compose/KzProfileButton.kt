@@ -36,7 +36,7 @@ object KzProfileButton {
 private fun ProfileButtonContent() {
     Box(
         modifier = Modifier
-            .size(38.dp)
+            .size(34.dp)
             .background(Color(0xB8171321), RoundedCornerShape(12.dp))
             .border(1.dp, Color(0x55C7A8FF), RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center
@@ -44,7 +44,7 @@ private fun ProfileButtonContent() {
         Image(
             painter = painterResource(R.drawable.ic_setting),
             contentDescription = null,
-            modifier = Modifier.size(19.dp),
+            modifier = Modifier.size(16.dp),
             contentScale = ContentScale.Fit
         )
     }
