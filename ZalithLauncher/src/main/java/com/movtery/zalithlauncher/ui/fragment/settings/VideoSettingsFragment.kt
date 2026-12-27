@@ -100,7 +100,9 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        binding = SettingsFragmentVideoBinding.inflate(layoutInflater)
+        // Inflate with the actual parent so the fragment receives the correct
+        // ViewPager2 container layout parameters and measured size.
+        binding = SettingsFragmentVideoBinding.inflate(inflater, container, false)
         return binding.root
     }
 
