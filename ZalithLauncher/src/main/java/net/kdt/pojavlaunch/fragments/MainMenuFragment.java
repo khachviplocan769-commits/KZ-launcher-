@@ -27,6 +27,7 @@ import com.movtery.zalithlauncher.ui.compose.KzHomeHeader;
 import com.movtery.zalithlauncher.ui.compose.KzAccountCard;
 import com.movtery.zalithlauncher.ui.compose.KzLaunchButton;
 import com.movtery.zalithlauncher.ui.compose.KzQuickActions;
+import com.movtery.zalithlauncher.feature.recorder.KzRecorderActivity;
 import com.movtery.zalithlauncher.ui.compose.KzProfileButton;
 import com.movtery.zalithlauncher.ui.compose.KzSpotifyCard;
 import com.movtery.zalithlauncher.ui.compose.KzVersionSelector;
@@ -90,7 +91,8 @@ public class MainMenuFragment extends FragmentWithAnim {
                 },
                 () -> runInstallerWithConfirmation(false),
                 () -> runInstallerWithConfirmation(true),
-                () -> ZHTools.shareLogs(requireActivity())
+                () -> ZHTools.shareLogs(requireActivity()),
+                () -> startActivity(new Intent(requireActivity(), KzRecorderActivity.class))
         );
 
         binding.version.setOnClickListener(v -> {
