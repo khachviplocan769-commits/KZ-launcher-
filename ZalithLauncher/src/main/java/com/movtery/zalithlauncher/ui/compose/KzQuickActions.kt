@@ -85,7 +85,7 @@ private fun QuickActionsContent(
     val preferences = remember(context) {
         context.getSharedPreferences("kz_home_layout", Context.MODE_PRIVATE)
     }
-    val defaults = remember(onAbout, onControls, onFiles, onInstall, onInstallLong, onLogs) {
+    val defaults = remember(onAbout, onControls, onFiles, onInstall, onInstallLong, onLogs, onRecorder) {
         listOf(
             QuickActionItem("about", "✦", "About", onAbout),
             QuickActionItem("controls", "⌁", "Controls", onControls),
