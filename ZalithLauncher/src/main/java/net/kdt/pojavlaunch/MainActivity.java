@@ -17,6 +17,7 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
+import android.media.projection.MediaProjectionManager;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.os.IBinder;
@@ -51,6 +52,7 @@ import com.movtery.zalithlauncher.feature.background.BackgroundManager;
 import com.movtery.zalithlauncher.feature.background.BackgroundType;
 import com.movtery.zalithlauncher.feature.log.Logging;
 import com.movtery.zalithlauncher.feature.music.SpotifyMediaController;
+import com.movtery.zalithlauncher.feature.recorder.KzScreenRecorderService;
 import com.movtery.zalithlauncher.feature.version.Version;
 import com.movtery.zalithlauncher.feature.version.VersionInfo;
 import com.movtery.zalithlauncher.launch.LaunchGame;
@@ -286,6 +288,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onResume() {
         super.onResume();
+        refreshInGameRecorder();
         if (AllStaticSettings.enableGyro) mGyroControl.enable();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 1);
         refreshInGameSpotify();
@@ -319,6 +322,34 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mGameMenuBinding.gameSpotifyPrevious.setEnabled(sessionAvailable);
         mGameMenuBinding.gameSpotifyToggle.setEnabled(sessionAvailable);
         mGameMenuBinding.gameSpotifyNext.setEnabled(sessionAvailable);
+    }
+
+    private static final int REQUEST_KZ_SCREEN_CAPTURE = 7302;
+
+    private void toggleInGameRecorder() {
+        android.content.SharedPreferences prefs = getSharedPreferences(
+                KzScreenRecorderService.PREFS, MODE_PRIVATE);
+        boolean recording = prefs.getBoolean(KzScreenRecorderService.KEY_RECORDING, false);
+        if (recording) {
+            startService(new Intent(this, KzScreenRecorderService.class)
+                    .setAction(KzScreenRecorderService.ACTION_STOP));
+            mGameMenuBinding.gameKzRecorderToggle.setText("● BẮT ĐẦU QUAY MÀN HÌNH");
+            mGameMenuBinding.gameKzRecorderStatus.setText("Đang lưu video...");
+        } else {
+            MediaProjectionManager manager =
+                    (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+            startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_KZ_SCREEN_CAPTURE);
+        }
+    }
+
+    private void refreshInGameRecorder() {
+        if (mGameMenuBinding == null) return;
+        boolean recording = getSharedPreferences(KzScreenRecorderService.PREFS, MODE_PRIVATE)
+                .getBoolean(KzScreenRecorderService.KEY_RECORDING, false);
+        mGameMenuBinding.gameKzRecorderToggle.setText(
+                recording ? "■ DỪNG & LƯU VIDEO" : "● BẮT ĐẦU QUAY MÀN HÌNH");
+        mGameMenuBinding.gameKzRecorderStatus.setText(
+                recording ? "KZ Screen Recorder • Đang quay" : "KZ Screen Recorder • Sẵn sàng");
     }
 
     private void openSpotifyFromGameMenu() {
@@ -394,6 +425,22 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             } catch (IOException e) {
                 Logging.e("LoadLayout", Tools.printToString(e));
             }
+        }
+        if (requestCode == REQUEST_KZ_SCREEN_CAPTURE) {
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                getSharedPreferences(KzScreenRecorderService.PREFS, MODE_PRIVATE).edit()
+                        .putBoolean(KzScreenRecorderService.KEY_FLOATING_ENABLED, false).apply();
+                Intent service = new Intent(this, KzScreenRecorderService.class)
+                        .setAction(KzScreenRecorderService.ACTION_START)
+                        .putExtra(KzScreenRecorderService.EXTRA_RESULT_CODE, resultCode)
+                        .putExtra(KzScreenRecorderService.EXTRA_DATA, data);
+                ContextCompat.startForegroundService(this, service);
+                mGameMenuBinding.gameKzRecorderStatus.setText("Đang khởi động trình quay...");
+                mGameMenuBinding.gameKzRecorderToggle.setText("■ DỪNG & LƯU VIDEO");
+            } else {
+                Toast.makeText(this, "Bạn chưa cấp quyền quay màn hình.", Toast.LENGTH_SHORT).show();
+            }
+            refreshInGameRecorder();
         }
     }
 
@@ -623,6 +670,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.openFpsInfoLayout.setOnClickListener(this);
 
             this.binding.gameSpotifyConnect.setOnClickListener(v -> openSpotifyFromGameMenu());
+            this.binding.gameKzRecorderToggle.setOnClickListener(v -> toggleInGameRecorder());
+            refreshInGameRecorder();
             this.binding.gameSpotifyPrevious.setOnClickListener(v -> {
                 SpotifyMediaController.previous(SpotifyMediaController.getController(MainActivity.this));
                 refreshInGameSpotify();
