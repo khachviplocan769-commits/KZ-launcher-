@@ -27,6 +27,7 @@ import com.movtery.zalithlauncher.ui.compose.KzHomeHeader;
 import com.movtery.zalithlauncher.ui.compose.KzAccountCard;
 import com.movtery.zalithlauncher.ui.compose.KzLaunchButton;
 import com.movtery.zalithlauncher.ui.compose.KzQuickActions;
+import com.movtery.zalithlauncher.ui.compose.KzProfileButton;
 import com.movtery.zalithlauncher.ui.compose.KzSpotifyCard;
 import com.movtery.zalithlauncher.ui.compose.KzVersionSelector;
 import com.movtery.zalithlauncher.feature.version.Version;
@@ -67,6 +68,7 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding = FragmentLauncherBinding.inflate(getLayoutInflater());
         KzHomeHeader.install(binding.kzHomeHeader);
         KzVersionSelector.install(binding.versionContent);
+        KzProfileButton.install(binding.managerProfileButton);
         KzAccountCard.install(
                 binding.viewAccount,
                 () -> ZHTools.swapFragmentWithAnim(this, AccountFragment.class, AccountFragment.TAG, null)
