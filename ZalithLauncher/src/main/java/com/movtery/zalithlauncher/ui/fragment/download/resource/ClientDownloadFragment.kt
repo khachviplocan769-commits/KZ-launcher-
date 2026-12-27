@@ -224,8 +224,13 @@ class ClientDownloadFragment :
             AlertDialog.Builder(requireContext())
                 .setTitle(project.name)
                 .setMessage(
-                    "GitHub repository không có file .jar trong Releases. " +
-                        "Hãy tải bản chính thức từ trang dự án.\n\n" +
+                    (if (project.repository == null) {
+                        "Đây là client độc lập. KZ Launcher không cài client desktop như một mod .jar. " +
+                            "Mở trang chính thức để tải và cài đặt trên nền tảng được hỗ trợ.\n\n"
+                    } else {
+                        "Repository GitHub không có file .jar phù hợp trong Releases. " +
+                            "Hãy tải bản chính thức từ trang dự án.\n\n"
+                    }) +
                         "Minecraft: ${project.supportedVersions}\nLoader: ${project.loader}"
                 )
                 .setPositiveButton(R.string.generic_open) { _, _ -> openExternal(project.downloadUrl) }
@@ -236,7 +241,7 @@ class ClientDownloadFragment :
                         }
                     }
                 }
-                .setNegativeButton(R.string.generic_cancel, null)
+                .setNegativeButton(android.R.string.cancel, null)
                 .show()
             return
         }
@@ -257,7 +262,7 @@ class ClientDownloadFragment :
                     }
                 }
             }
-            .setNegativeButton(R.string.generic_cancel, null)
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
@@ -275,7 +280,7 @@ class ClientDownloadFragment :
                     .setPositiveButton(R.string.generic_confirm) { _, _ ->
                         downloadAsset(project, release, asset, target)
                     }
-                    .setNegativeButton(R.string.generic_cancel, null)
+                    .setNegativeButton(android.R.string.cancel, null)
                     .show()
             } else {
                 downloadAsset(project, release, asset, target)
@@ -293,8 +298,10 @@ class ClientDownloadFragment :
     ) {
         val progressKey = target.absolutePath
         ProgressLayout.setProgress(progressKey, 0, R.string.generic_waiting)
+        val repository = project.repository
+            ?: throw IllegalStateException("Client độc lập không thể cài bằng file mod .jar.")
         val version = VersionItem(
-            project.repository,
+            repository,
             release.tag,
             0L,
             Date(),
