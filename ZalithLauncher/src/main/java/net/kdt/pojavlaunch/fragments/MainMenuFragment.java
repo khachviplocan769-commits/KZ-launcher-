@@ -24,6 +24,7 @@ import com.movtery.zalithlauncher.event.single.LaunchGameEvent;
 import com.movtery.zalithlauncher.event.single.RefreshVersionsEvent;
 import com.movtery.zalithlauncher.feature.music.SpotifyMediaController;
 import com.movtery.zalithlauncher.ui.compose.KzHomeHeader;
+import com.movtery.zalithlauncher.ui.compose.KzLaunchButton;
 import com.movtery.zalithlauncher.ui.compose.KzQuickActions;
 import com.movtery.zalithlauncher.ui.compose.KzSpotifyCard;
 import com.movtery.zalithlauncher.feature.version.Version;
@@ -102,7 +103,11 @@ public class MainMenuFragment extends FragmentWithAnim {
             }
         });
 
-        binding.playButton.setOnClickListener(v -> EventBus.getDefault().post(new LaunchGameEvent()));
+        KzLaunchButton.install(
+                binding.playButton,
+                getString(R.string.main_launch),
+                () -> EventBus.getDefault().post(new LaunchGameEvent())
+        );
 
         KzSpotifyCard.install(
                 binding.spotifyPlayerCard,
