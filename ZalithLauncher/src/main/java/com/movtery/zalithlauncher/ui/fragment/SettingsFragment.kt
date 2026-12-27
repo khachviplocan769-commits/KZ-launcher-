@@ -38,8 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
@@ -145,7 +145,7 @@ private fun SettingsComposeContent(
             (0..5).filterNot { it in this }.forEach(::add)
         }
     }
-    var navItemHeightPx by remember { mutableIntStateOf(1) }
+    val navItemHeightPx = with(LocalDensity.current) { 56.dp.toPx() }
     var draggedPage by remember { mutableIntStateOf(-1) }
     var navDragDistance by remember { mutableFloatStateOf(0f) }
 
@@ -198,8 +198,7 @@ private fun SettingsComposeContent(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .onSizeChanged { navItemHeightPx = it.height }
-                            .pointerInput(pageIndex, navItemHeightPx) {
+                            .pointerInput(pageIndex) {
                                 detectDragGesturesAfterLongPress(
                                     onDragStart = {
                                         draggedPage = pageIndex
@@ -219,16 +218,19 @@ private fun SettingsComposeContent(
                                     },
                                     onDrag = { change, amount ->
                                         change.consume()
-                                        if (draggedPage == pageIndex && navItemHeightPx > 0) {
+                                        if (draggedPage == pageIndex) {
                                             navDragDistance += amount.y
-                                            val steps = (navDragDistance / navItemHeightPx).toInt()
-                                            if (steps != 0) {
+                                            while (kotlin.math.abs(navDragDistance) >= navItemHeightPx) {
+                                                val direction = if (navDragDistance > 0f) 1 else -1
                                                 val from = pageOrder.indexOf(pageIndex)
-                                                val to = (from + steps).coerceIn(0, pageOrder.lastIndex)
+                                                val to = (from + direction).coerceIn(0, pageOrder.lastIndex)
                                                 if (from >= 0 && to != from) {
                                                     val moving = pageOrder.removeAt(from)
                                                     pageOrder.add(to, moving)
-                                                    navDragDistance -= steps * navItemHeightPx
+                                                    navDragDistance -= direction * navItemHeightPx
+                                                } else {
+                                                    navDragDistance = 0f
+                                                    break
                                                 }
                                             }
                                         }
@@ -310,7 +312,7 @@ private fun SettingsComposeContent(
 
 private class SettingsViewPagerAdapter(
     private val fragment: FragmentWithAnim
-) : FragmentStateAdapter(fragment.requireActivity()) {
+) : FragmentStateAdapter(fragment) {
     override fun getItemCount(): Int = 6
 
     override fun createFragment(position: Int): Fragment = when (position) {
