@@ -1,6 +1,10 @@
 package com.movtery.zalithlauncher.ui.fragment.settings
 
 import android.os.Bundle
+import android.content.Intent
+import android.provider.Settings
+import android.media.session.MediaController
+import android.widget.Toast
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,6 +14,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.databinding.SettingsFragmentLauncherBinding
 import com.movtery.zalithlauncher.event.single.PageOpacityChangeEvent
 import com.movtery.zalithlauncher.feature.update.UpdateUtils
+import com.movtery.zalithlauncher.feature.music.SpotifyMediaController
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.fragment.CustomBackgroundFragment
 import com.movtery.zalithlauncher.ui.fragment.FragmentWithAnim
@@ -185,7 +190,79 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             binding.notificationPermissionRequestLayout,
             binding.notificationPermissionRequest
         )
+
         setupNotificationRequestPreference(notificationPermissionRequest)
+        setupSpotifyControls()
+    }
+
+
+    private fun setupSpotifyControls() {
+        val context = requireContext()
+        val title = binding.root.findViewById<android.widget.TextView>(R.id.settings_spotify_track_title)
+        val artist = binding.root.findViewById<android.widget.TextView>(R.id.settings_spotify_track_artist)
+        val artwork = binding.root.findViewById<android.widget.ImageView>(R.id.settings_spotify_album_art)
+        val connect = binding.root.findViewById<android.widget.Button>(R.id.settings_spotify_connect)
+        val previous = binding.root.findViewById<android.widget.Button>(R.id.settings_spotify_previous)
+        val toggle = binding.root.findViewById<android.widget.Button>(R.id.settings_spotify_toggle)
+        val next = binding.root.findViewById<android.widget.Button>(R.id.settings_spotify_next)
+
+        fun refresh() {
+            if (!isAdded) return
+            val hasAccess = SpotifyMediaController.hasNotificationAccess(requireContext())
+            val controller = SpotifyMediaController.getController(requireContext())
+            title.text = SpotifyMediaController.getTitle(controller)
+            artist.text = SpotifyMediaController.getArtist(controller)
+            val albumArt = SpotifyMediaController.getArtwork(controller)
+            if (albumArt != null) artwork.setImageBitmap(albumArt)
+            else artwork.setImageResource(R.drawable.ic_minecraft)
+            connect.text = if (hasAccess) "Mở Spotify" else "Cấp quyền Spotify"
+            toggle.text = if (SpotifyMediaController.isPlaying(controller)) "Ⅱ" else "▶"
+            val enabled = controller != null
+            previous.isEnabled = enabled
+            toggle.isEnabled = enabled
+            next.isEnabled = enabled
+        }
+
+        connect.setOnClickListener {
+            if (!SpotifyMediaController.hasNotificationAccess(requireContext())) {
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            } else {
+                val launchIntent = requireActivity().packageManager
+                    .getLaunchIntentForPackage("com.spotify.music")
+                if (launchIntent != null) startActivity(launchIntent)
+                else Toast.makeText(context, "Chưa cài Spotify", Toast.LENGTH_SHORT).show()
+            }
+        }
+        previous.setOnClickListener {
+            SpotifyMediaController.previous(SpotifyMediaController.getController(requireContext()))
+            refresh()
+        }
+        toggle.setOnClickListener {
+            SpotifyMediaController.toggle(SpotifyMediaController.getController(requireContext()))
+            refresh()
+        }
+        next.setOnClickListener {
+            SpotifyMediaController.next(SpotifyMediaController.getController(requireContext()))
+            refresh()
+        }
+        refresh()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::binding.isInitialized && isAdded) {
+            val title = binding.root.findViewById<android.widget.TextView>(R.id.settings_spotify_track_title)
+            val artist = binding.root.findViewById<android.widget.TextView>(R.id.settings_spotify_track_artist)
+            val artwork = binding.root.findViewById<android.widget.ImageView>(R.id.settings_spotify_album_art)
+            val connect = binding.root.findViewById<android.widget.Button>(R.id.settings_spotify_connect)
+            val toggle = binding.root.findViewById<android.widget.Button>(R.id.settings_spotify_toggle)
+            val controller = SpotifyMediaController.getController(requireContext())
+            title.text = SpotifyMediaController.getTitle(controller)
+            artist.text = SpotifyMediaController.getArtist(controller)
+            SpotifyMediaController.getArtwork(controller)?.let(artwork::setImageBitmap)
+            connect.text = if (SpotifyMediaController.hasNotificationAccess(requireContext())) "Mở Spotify" else "Cấp quyền Spotify"
+            toggle.text = if (SpotifyMediaController.isPlaying(controller)) "Ⅱ" else "▶"
+        }
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {
