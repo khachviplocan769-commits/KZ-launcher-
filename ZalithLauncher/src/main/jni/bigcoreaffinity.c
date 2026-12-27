@@ -63,8 +63,20 @@ static int bigcore_read_max_frequency(unsigned int cpu_core, unsigned long *freq
  */
 void bigcore_set_affinity(void) {
     unsigned long max_frequency = 0;
+    cpu_set_t allowed_affinity_set;
     cpu_set_t bigcore_affinity_set;
+    CPU_ZERO(&allowed_affinity_set);
     CPU_ZERO(&bigcore_affinity_set);
+
+    /*
+     * Android may restrict an app to a cpuset that excludes some physical
+     * big cores. Intersect with the current allowed mask before requesting
+     * affinity, otherwise sched_setaffinity can fail with EINVAL.
+     */
+    if (sched_getaffinity(0, sizeof(allowed_affinity_set), &allowed_affinity_set) != 0) {
+        fprintf(stderr, "bigcore: cannot read allowed CPU mask: %s; keeping scheduler affinity\\n", strerror(errno));
+        return;
+    }
 
     unsigned int detected_cores = 0;
     unsigned int selected_cores = 0;
@@ -83,11 +95,18 @@ void bigcore_set_affinity(void) {
         if (frequency > max_frequency) {
             max_frequency = frequency;
             CPU_ZERO(&bigcore_affinity_set);
-            CPU_SET(cpu, &bigcore_affinity_set);
-            selected_cores = 1;
+            CPU_ZERO(&bigcore_affinity_set);
+            if (CPU_ISSET(cpu, &allowed_affinity_set)) {
+                CPU_SET(cpu, &bigcore_affinity_set);
+                selected_cores = 1;
+            } else {
+                selected_cores = 0;
+            }
         } else if (frequency == max_frequency) {
-            CPU_SET(cpu, &bigcore_affinity_set);
-            selected_cores++;
+            if (CPU_ISSET(cpu, &allowed_affinity_set)) {
+                CPU_SET(cpu, &bigcore_affinity_set);
+                selected_cores++;
+            }
         }
     }
 
