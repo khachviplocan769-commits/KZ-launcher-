@@ -4,30 +4,41 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Surface
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
@@ -117,31 +128,92 @@ private fun SettingsComposeContent(
         modifier = Modifier.fillMaxSize(),
         color = Color(0xFF100F16)
     ) {
-        Row(modifier = Modifier.fillMaxSize()) {
-            NavigationRail(
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Column(
                 modifier = Modifier
-                    .width(112.dp)
+                    .width(104.dp)
                     .fillMaxHeight()
-                    .background(Color(0xFF17151F)),
-                containerColor = Color(0xFF17151F),
-                contentColor = Color(0xFFEAE5F5)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Color(0xFF17151F))
+                    .padding(horizontal = 7.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
+                Text(
+                    text = "KZ",
+                    modifier = Modifier.padding(start = 9.dp),
+                    color = Color(0xFFD7C4FF),
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    text = "SETTINGS",
+                    modifier = Modifier.padding(start = 9.dp, bottom = 7.dp),
+                    color = Color(0xFF898398),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp
+                )
+
                 labels.forEachIndexed { index, label ->
-                    NavigationRailItem(
-                        selected = selectedPage == index,
-                        onClick = { selectedPage = index },
-                        icon = { Text(glyphs[index], style = MaterialTheme.typography.titleMedium) },
-                        label = { Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 2) },
-                        alwaysShowLabel = true
+                    val selected = selectedPage == index
+                    val itemColor by animateColorAsState(
+                        targetValue = if (selected) Color(0xFF34264D) else Color.Transparent,
+                        label = "settings_item_$index"
                     )
+                    val textColor by animateColorAsState(
+                        targetValue = if (selected) Color(0xFFF1E8FF) else Color(0xFFAAA5B6),
+                        label = "settings_text_$index"
+                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(itemColor)
+                            .clickable { selectedPage = index }
+                            .padding(horizontal = 7.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text(
+                            text = glyphs[index],
+                            color = if (selected) Color(0xFFD1B5FF) else Color(0xFF91899F),
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = label,
+                            color = textColor,
+                            fontSize = 10.sp,
+                            lineHeight = 12.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 2
+                        )
+                    }
                 }
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "KZ LAUNCHER",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 3.dp),
+                    color = Color(0xFF686274),
+                    fontSize = 8.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
             }
 
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .padding(start = 4.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Color(0xFF15131C))
+                    .padding(4.dp)
             ) {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
