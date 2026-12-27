@@ -41,6 +41,7 @@ import java.io.File
 class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment_video, SettingCategory.VIDEO) {
     private lateinit var binding: SettingsFragmentVideoBinding
     private lateinit var openDocumentLauncher: ActivityResultLauncher<Any>
+    private var deviceHasVulkan = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -114,7 +115,8 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
             binding.rendererTitle,
             binding.rendererValue,
             renderers.rendererNames.toTypedArray(),
-            renderers.rendererIdentifier.toTypedArray()
+            renderers.rendererIdentifier.toTypedArray(),
+            onSelectionChanged = { computeVisibility() }
         )
 
         binding.rendererDownload.setOnClickListener { ZHTools.openLink(context, UrlManager.URL_FCL_RENDERER_PLUGIN) }
@@ -208,15 +210,14 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
             binding.vsyncInZink
         )
 
-        val zinkPreferSystemDriver = SwitchSettingsWrapper(
+        deviceHasVulkan = Tools.checkVulkanSupport(context.packageManager)
+        SwitchSettingsWrapper(
             context,
             AllSettings.zinkPreferSystemDriver,
             binding.zinkPreferSystemDriverLayout,
             binding.zinkPreferSystemDriver
         )
-        if (!Tools.checkVulkanSupport(context.packageManager)) {
-            zinkPreferSystemDriver.setGone()
-        } else {
+        if (deviceHasVulkan) {
             zinkPreferSystemDriver.setOnCheckedChangeListener { buttonView, isChecked, listener ->
                 if (isChecked and ZHTools.isAdrenoGPU()) {
                     TipDialog.Builder(requireActivity())
@@ -247,9 +248,18 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
     }
 
     private fun computeVisibility() {
-        binding.apply {
-            binding.forceVsyncLayout.visibility = if (AllSettings.alternateSurface.getValue()) View.VISIBLE else View.GONE
+        val selectedRendererId = AllSettings.renderer.getValue()
+        val zinkSelected = Renderers.getCompatibleRenderers(requireContext()).second.any { renderer ->
+            renderer.getUniqueIdentifier() == selectedRendererId &&
+                    renderer.getRendererId().contains("zink", ignoreCase = true)
         }
+
+        binding.forceVsyncLayout.visibility =
+            if (AllSettings.alternateSurface.getValue()) View.VISIBLE else View.GONE
+        binding.vsyncInZinkLayout.visibility =
+            if (zinkSelected) View.VISIBLE else View.GONE
+        binding.zinkPreferSystemDriverLayout.visibility =
+            if (zinkSelected && deviceHasVulkan) View.VISIBLE else View.GONE
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {
