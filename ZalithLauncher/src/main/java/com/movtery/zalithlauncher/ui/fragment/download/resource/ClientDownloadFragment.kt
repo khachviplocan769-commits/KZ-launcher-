@@ -398,6 +398,49 @@ class ClientDownloadFragment :
                 "Forge", "1.12.2",
                 "https://github.com/3arthqu4ke/3arthh4ck/releases",
                 archived = true
+            ),
+            // FPS / performance mods are listed in the same Client tab.
+            ClientDefinition(
+                "Sodium", "CaffeineMC/sodium-fabric",
+                "FPS / Performance — thay thế renderer mặc định để tăng hiệu suất render. Lưu ý: Sodium có giới hạn tương thích trên launcher Android; cần đúng renderer/patch.",
+                "Fabric • FPS", "1.16.5–1.21.x; chọn đúng bản trong Releases",
+                "https://modrinth.com/mod/sodium/versions"
+            ),
+            ClientDefinition(
+                "Lithium", "CaffeineMC/lithium-fabric",
+                "FPS / Performance — tối ưu logic game, tick và xử lý nội bộ; không phải mod tăng FPS render trực tiếp.",
+                "Fabric • FPS", "1.16.2–1.21.x; chọn đúng bản trong Releases",
+                "https://modrinth.com/mod/lithium/versions"
+            ),
+            ClientDefinition(
+                "FerriteCore", "malte0811/FerriteCore",
+                "FPS / Performance — giảm mức sử dụng RAM của Minecraft và mod; hữu ích khi thiếu bộ nhớ.",
+                "Fabric / Forge / NeoForge • FPS", "Nhiều phiên bản; chọn đúng loader trong Releases",
+                "https://modrinth.com/mod/ferrite-core/versions"
+            ),
+            ClientDefinition(
+                "Entity Culling", "tr7zw/EntityCulling",
+                "FPS / Performance — bỏ render entity và block entity bị che khuất; hiệu quả tùy cảnh và số lượng entity.",
+                "Fabric / Forge / NeoForge • FPS", "1.19.4+ hiện được hỗ trợ; bản cũ có thể đã ngừng hỗ trợ",
+                "https://modrinth.com/mod/entityculling/versions"
+            ),
+            ClientDefinition(
+                "ImmediatelyFast", "RaphiMC/ImmediatelyFast",
+                "FPS / Performance — tối ưu render entity, particles, text, GUI/HUD và block entity; lợi ích phụ thuộc nghẽn CPU.",
+                "Fabric / NeoForge • FPS", "Nhiều phiên bản; chọn đúng loader trong Releases",
+                "https://modrinth.com/mod/immediatelyfast/versions"
+            ),
+            ClientDefinition(
+                "More Culling", "FxMorin/MoreCulling",
+                "FPS / Performance — tối ưu culling để bỏ qua các phần không nhìn thấy; cần kiểm tra dependency theo từng phiên bản.",
+                "Fabric / Forge / NeoForge • FPS", "Chọn phiên bản Minecraft và loader tương ứng",
+                "https://modrinth.com/mod/moreculling/versions"
+            ),
+            ClientDefinition(
+                "Dynamic FPS", "juliand665/Dynamic-FPS",
+                "FPS / Power saving — giảm tài nguyên khi game chạy nền hoặc mất focus; không làm tăng FPS khi đang chơi bình thường.",
+                "Fabric / Forge / NeoForge • FPS", "Nhiều phiên bản; chọn đúng loader trong Releases",
+                "https://modrinth.com/mod/dynamic-fps/versions"
             )
         )
     }
