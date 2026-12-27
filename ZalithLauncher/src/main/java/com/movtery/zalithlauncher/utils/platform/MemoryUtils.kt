@@ -5,36 +5,36 @@ import android.content.Context
 
 class MemoryUtils {
     companion object {
+        @Volatile
         private var activityManager: ActivityManager? = null
 
-        private fun init(context: Context) {
-            activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        private fun getActivityManager(context: Context): ActivityManager {
+            activityManager?.let { return it }
+            return synchronized(this) {
+                activityManager ?: (context.applicationContext
+                    .getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
+                    .also { activityManager = it }
+            }
         }
 
         @JvmStatic
         fun getTotalDeviceMemory(context: Context): Long {
-            activityManager ?: run { init(context) }
-
             val memInfo = ActivityManager.MemoryInfo()
-            activityManager?.getMemoryInfo(memInfo)
+            getActivityManager(context).getMemoryInfo(memInfo)
             return memInfo.totalMem
         }
 
         @JvmStatic
         fun getUsedDeviceMemory(context: Context): Long {
-            activityManager ?: run { init(context) }
-
             val memInfo = ActivityManager.MemoryInfo()
-            activityManager?.getMemoryInfo(memInfo)
-            return memInfo.totalMem - memInfo.availMem
+            getActivityManager(context).getMemoryInfo(memInfo)
+            return (memInfo.totalMem - memInfo.availMem).coerceAtLeast(0L)
         }
 
         @JvmStatic
         fun getFreeDeviceMemory(context: Context): Long {
-            activityManager ?: run { init(context) }
-
             val memInfo = ActivityManager.MemoryInfo()
-            activityManager?.getMemoryInfo(memInfo)
+            getActivityManager(context).getMemoryInfo(memInfo)
             return memInfo.availMem
         }
     }
