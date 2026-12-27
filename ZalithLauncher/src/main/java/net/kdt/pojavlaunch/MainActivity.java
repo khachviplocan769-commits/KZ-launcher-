@@ -471,12 +471,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
         getWindowManager().getDefaultDisplay().getRealMetrics(metrics);
         String details = "RAM hệ thống còn trống: " + android.text.format.Formatter.formatFileSize(this, memoryInfo.availMem)
-                + "\\nRAM hệ thống: " + android.text.format.Formatter.formatFileSize(this, memoryInfo.totalMem)
-                + "\\nHeap launcher đang dùng: " + android.text.format.Formatter.formatFileSize(this, heapUsed)
+                + "\nRAM hệ thống: " + android.text.format.Formatter.formatFileSize(this, memoryInfo.totalMem)
+                + "\nHeap launcher đang dùng: " + android.text.format.Formatter.formatFileSize(this, heapUsed)
                 + " / " + android.text.format.Formatter.formatFileSize(this, heapMax)
-                + "\\nCPU logic: " + runtime.availableProcessors()
-                + "\\nĐộ phân giải màn hình: " + metrics.widthPixels + " × " + metrics.heightPixels
-                + "\\nAndroid: " + android.os.Build.VERSION.RELEASE;
+                + "\nCPU logic: " + runtime.availableProcessors()
+                + "\nĐộ phân giải màn hình: " + metrics.widthPixels + " × " + metrics.heightPixels
+                + "\nAndroid: " + android.os.Build.VERSION.RELEASE;
         new android.app.AlertDialog.Builder(this)
                 .setTitle("KZ Performance")
                 .setMessage(details)
