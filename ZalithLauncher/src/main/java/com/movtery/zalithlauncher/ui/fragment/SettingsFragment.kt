@@ -145,7 +145,8 @@ private fun SettingsComposeContent(
             (0..5).filterNot { it in this }.forEach(::add)
         }
     }
-    // One item plus its spacing; reorder only after crossing a complete row.\n    val navItemHeightPx = with(LocalDensity.current) { 68.dp.toPx() }
+    // One item plus its spacing; reorder only after crossing a complete row.
+    val navItemHeightPx = with(LocalDensity.current) { 68.dp.toPx() }
     var draggedPage by remember { mutableIntStateOf(-1) }
     var navDragDistance by remember { mutableFloatStateOf(0f) }
 
