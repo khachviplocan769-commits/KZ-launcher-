@@ -352,6 +352,134 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 recording ? "KZ Screen Recorder • Đang quay" : "KZ Screen Recorder • Sẵn sàng");
     }
 
+    private void captureInGameScreenshot() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) {
+            Toast.makeText(this, "Chụp màn hình cần Android 8.0 trở lên.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (binding.mainDrawerOptions.isDrawerOpen(binding.mainNavigationView)) {
+            binding.mainDrawerOptions.closeDrawer(binding.mainNavigationView);
+        }
+        View decor = getWindow().getDecorView();
+        decor.postDelayed(() -> {
+            int width = decor.getWidth();
+            int height = decor.getHeight();
+            if (width <= 0 || height <= 0) {
+                Toast.makeText(this, "Không lấy được kích thước màn hình.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
+                    width, height, android.graphics.Bitmap.Config.ARGB_8888);
+            android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+            android.view.PixelCopy.request(getWindow(), bitmap, result -> {
+                if (result != android.view.PixelCopy.SUCCESS) {
+                    bitmap.recycle();
+                    Toast.makeText(this, "Chụp ảnh thất bại (" + result + ").", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                java.io.File pictures = getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES);
+                java.io.File folder = new java.io.File(pictures, "KZLauncher");
+                if (!folder.exists() && !folder.mkdirs()) {
+                    bitmap.recycle();
+                    Toast.makeText(this, "Không tạo được thư mục ảnh.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String name = "KZ_" + new java.text.SimpleDateFormat(
+                        "yyyyMMdd_HHmmss", java.util.Locale.US).format(new java.util.Date()) + ".png";
+                java.io.File output = new java.io.File(folder, name);
+                try (java.io.FileOutputStream stream = new java.io.FileOutputStream(output)) {
+                    bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream);
+                    stream.flush();
+                    Toast.makeText(this, "Đã lưu ảnh: " + name, Toast.LENGTH_SHORT).show();
+                } catch (java.io.IOException error) {
+                    Toast.makeText(this, "Không lưu được ảnh: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                } finally {
+                    bitmap.recycle();
+                }
+            }, handler);
+        }, 350);
+    }
+
+    private void openKzMediaLibrary() {
+        java.util.ArrayList<java.io.File> mediaFiles = new java.util.ArrayList<>();
+        String[] directories = {
+                android.os.Environment.DIRECTORY_PICTURES,
+                android.os.Environment.DIRECTORY_MOVIES
+        };
+        for (String directory : directories) {
+            java.io.File base = getExternalFilesDir(directory);
+            if (base == null) continue;
+            java.io.File folder = new java.io.File(base, "KZLauncher");
+            java.io.File[] files = folder.listFiles(file -> file.isFile()
+                    && (file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".png")
+                    || file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".jpg")
+                    || file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".jpeg")
+                    || file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4")));
+            if (files != null) java.util.Collections.addAll(mediaFiles, files);
+        }
+        java.util.Collections.sort(mediaFiles,
+                (first, second) -> Long.compare(second.lastModified(), first.lastModified()));
+        if (mediaFiles.isEmpty()) {
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("KZ Media Library")
+                    .setMessage("Chưa có ảnh hoặc video. Hãy chụp ảnh hoặc quay màn hình trước.")
+                    .setPositiveButton("Đóng", null)
+                    .show();
+            return;
+        }
+        String[] labels = new String[mediaFiles.size()];
+        for (int i = 0; i < mediaFiles.size(); i++) {
+            java.io.File file = mediaFiles.get(i);
+            String type = file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4")
+                    ? "VIDEO" : "ẢNH";
+            labels[i] = type + "  •  " + file.getName();
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("KZ Media Library (" + mediaFiles.size() + ")")
+                .setItems(labels, (dialog, which) -> {
+                    java.io.File selected = mediaFiles.get(which);
+                    try {
+                        android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                                this, getPackageName() + ".provider", selected);
+                        String mime = selected.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4")
+                                ? "video/mp4" : "image/*";
+                        Intent open = new Intent(Intent.ACTION_VIEW)
+                                .setDataAndType(uri, mime)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(open);
+                    } catch (Exception error) {
+                        Toast.makeText(this, "Không mở được tệp: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton("Đóng", null)
+                .show();
+    }
+
+    private void showKzPerformanceInfo() {
+        android.app.ActivityManager activityManager =
+                (android.app.ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        android.app.ActivityManager.MemoryInfo memoryInfo = new android.app.ActivityManager.MemoryInfo();
+        activityManager.getMemoryInfo(memoryInfo);
+        Runtime runtime = Runtime.getRuntime();
+        long heapUsed = runtime.totalMemory() - runtime.freeMemory();
+        long heapMax = runtime.maxMemory();
+        android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(metrics);
+        String details = "RAM hệ thống còn trống: " + android.text.format.Formatter.formatFileSize(this, memoryInfo.availMem)
+                + "\\nRAM hệ thống: " + android.text.format.Formatter.formatFileSize(this, memoryInfo.totalMem)
+                + "\\nHeap launcher đang dùng: " + android.text.format.Formatter.formatFileSize(this, heapUsed)
+                + " / " + android.text.format.Formatter.formatFileSize(this, heapMax)
+                + "\\nCPU logic: " + runtime.availableProcessors()
+                + "\\nĐộ phân giải màn hình: " + metrics.widthPixels + " × " + metrics.heightPixels
+                + "\\nAndroid: " + android.os.Build.VERSION.RELEASE;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("KZ Performance")
+                .setMessage(details)
+                .setPositiveButton("Làm mới", (dialog, which) -> showKzPerformanceInfo())
+                .setNegativeButton("Đóng", null)
+                .show();
+    }
+
     private void openSpotifyFromGameMenu() {
         if (!SpotifyMediaController.hasNotificationAccess(this)) {
             startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
@@ -672,6 +800,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.gameSpotifyConnect.setOnClickListener(v -> openSpotifyFromGameMenu());
             this.binding.gameKzRecorderToggle.setOnClickListener(v -> toggleInGameRecorder());
             refreshInGameRecorder();
+            this.binding.gameKzScreenshot.setOnClickListener(v -> captureInGameScreenshot());
+            this.binding.gameKzMediaLibrary.setOnClickListener(v -> openKzMediaLibrary());
+            this.binding.gameKzPerformance.setOnClickListener(v -> showKzPerformanceInfo());
             this.binding.gameSpotifyPrevious.setOnClickListener(v -> {
                 SpotifyMediaController.previous(SpotifyMediaController.getController(MainActivity.this));
                 refreshInGameSpotify();
