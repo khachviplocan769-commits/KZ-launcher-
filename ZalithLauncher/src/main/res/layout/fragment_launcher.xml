@@ -233,8 +233,11 @@
                 <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                     android:id="@+id/version"
                     android:layout_width="0dp"
-                    android:layout_height="@dimen/_38sdp"
+                    android:layout_height="@dimen/_44sdp"
+                    android:layout_marginHorizontal="@dimen/_8sdp"
                     android:layout_marginBottom="@dimen/_8sdp"
+                    android:background="@drawable/background_item"
+                    android:paddingVertical="@dimen/_3sdp"
                     app:layout_constraintBottom_toTopOf="@+id/play_button"
                     app:layout_constraintEnd_toStartOf="@+id/manager_profile_button"
                     app:layout_constraintHorizontal_bias="0.0"
