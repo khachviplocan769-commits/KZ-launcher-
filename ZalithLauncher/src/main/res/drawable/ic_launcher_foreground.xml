@@ -12,7 +12,6 @@
     <path android:fillColor="#8B19FF" android:pathData="M70,31l10,7 -13,18 -8,-6z"/>
     <path android:fillColor="#D9C9FF" android:pathData="M64,29l6,-12 8,8 -7,12z"/>
     <path android:fillColor="#FFFFFF" android:pathData="M17,43h10v10l12,-10h14l-17,15 18,17h-14l-13,-12v12h-10z"/>
-    <path android:fillColor="#B56BFF" android:pathData="M17,43h10v10l12,-10h14l-17,15 18,17h-14l-13,-12v12h-10z"/>
     <path android:fillColor="#F7F3FF" android:pathData="M53,43h36v9l-20,17h20v9h-37v-9l20,-17h-19z"/>
     <path android:fillColor="#7C22E8" android:pathData="M53,43h36v9l-20,17h20v9h-37v-9l20,-17h-19z"/>
     <path android:fillColor="#FFFFFF" android:pathData="M53,43h36v9l-20,17h20v9h-37v-9l20,-17h-19z"/>
