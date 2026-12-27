@@ -43,7 +43,8 @@ object KzQuickActions {
         onFiles: Runnable,
         onInstall: Runnable,
         onInstallLong: Runnable,
-        onLogs: Runnable
+        onLogs: Runnable,
+        onRecorder: Runnable
     ) {
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         view.setContent {
@@ -54,7 +55,8 @@ object KzQuickActions {
                     onFiles = { onFiles.run() },
                     onInstall = { onInstall.run() },
                     onInstallLong = { onInstallLong.run() },
-                    onLogs = { onLogs.run() }
+                    onLogs = { onLogs.run() },
+                    onRecorder = { onRecorder.run() }
                 )
             }
         }
@@ -76,7 +78,8 @@ private fun QuickActionsContent(
     onFiles: () -> Unit,
     onInstall: () -> Unit,
     onInstallLong: () -> Unit,
-    onLogs: () -> Unit
+    onLogs: () -> Unit,
+    onRecorder: () -> Unit
 ) {
     val context = LocalContext.current
     val preferences = remember(context) {
@@ -88,7 +91,8 @@ private fun QuickActionsContent(
             QuickActionItem("controls", "⌁", "Controls", onControls),
             QuickActionItem("files", "▤", "Files", onFiles),
             QuickActionItem("install", "＋", "Install", onInstall, onInstallLong),
-            QuickActionItem("logs", "↗", "Logs", onLogs)
+            QuickActionItem("logs", "↗", "Logs", onLogs),
+            QuickActionItem("recorder", "●", "Record", onRecorder)
         )
     }
     val actions = remember(defaults) {
