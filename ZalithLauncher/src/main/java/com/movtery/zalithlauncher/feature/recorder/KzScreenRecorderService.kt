@@ -40,6 +40,7 @@ class KzScreenRecorderService : Service() {
     private var display: VirtualDisplay? = null
     private var floatingView: View? = null
     private var timerView: TextView? = null
+    private var toggleView: TextView? = null
     private var startedAt = 0L
     private val handler = Handler(Looper.getMainLooper())
     private val timerTask = object : Runnable {
@@ -96,6 +97,7 @@ class KzScreenRecorderService : Service() {
 
     private fun startCapture() {
         if (recorder != null || projection == null) return
+        try {
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION")
         (getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
@@ -127,8 +129,21 @@ class KzScreenRecorderService : Service() {
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(KEY_RECORDING, true).putString(KEY_LAST_FILE, output.absolutePath).apply()
         timerView?.text = "● 00:00"
+        toggleView?.text = "DỪNG & LƯU"
         handler.removeCallbacks(timerTask)
         handler.post(timerTask)
+        } catch (error: Exception) {
+            try { display?.release() } catch (_: Exception) { }
+            display = null
+            try { mediaRecorder.reset() } catch (_: Exception) { }
+            try { mediaRecorder.release() } catch (_: Exception) { }
+            recorder = null
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean(KEY_RECORDING, false).apply()
+            timerView?.text = "Không thể bắt đầu quay"
+            toggleView?.text = "THỬ LẠI"
+            android.util.Log.e("KZRecorder", "Unable to start screen capture", error)
+        }
     }
 
     private fun showFloatingButton() {
@@ -150,15 +165,18 @@ class KzScreenRecorderService : Service() {
             setTextColor(Color.WHITE)
             setPadding(3, 2, 3, 2)
         }
-        val stop = TextView(this).apply {
+        toggleView = TextView(this).apply {
             text = if (recorder == null) "● BẮT ĐẦU QUAY" else "DỪNG & LƯU"
             textSize = 10f
             setTextColor(0xFFFFD7D7.toInt())
             setPadding(3, 5, 3, 2)
-            setOnClickListener { if (recorder == null) startCapture() else stopRecording() }
+            isClickable = true
+            setOnClickListener {
+                if (recorder == null) startCapture() else stopRecording()
+            }
         }
         root.addView(timerView)
-        root.addView(stop)
+        root.addView(toggleView)
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
         val params = WindowManager.LayoutParams(
@@ -166,26 +184,6 @@ class KzScreenRecorderService : Service() {
             type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.TOP or Gravity.END; x = 18; y = 110 }
-        var downX = 0f
-        var downY = 0f
-        var startX = 0
-        var startY = 0
-        root.setOnTouchListener { _, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = event.rawX; downY = event.rawY
-                    startX = params.x; startY = params.y
-                    true
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    params.x = startX + (downX - event.rawX).toInt()
-                    params.y = startY + (event.rawY - downY).toInt()
-                    wm.updateViewLayout(root, params)
-                    true
-                }
-                else -> false
-            }
-        }
         try {
             wm.addView(root, params)
             floatingView = root
@@ -199,6 +197,7 @@ class KzScreenRecorderService : Service() {
         try { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(view) } catch (_: Exception) { }
         floatingView = null
         timerView = null
+        toggleView = null
     }
 
     private fun stopRecording() {
@@ -208,6 +207,7 @@ class KzScreenRecorderService : Service() {
         try { recorder?.reset() } catch (_: Exception) { }
         try { recorder?.release() } catch (_: Exception) { }
         recorder = null
+        toggleView?.text = "● BẮT ĐẦU QUAY"
         display?.release(); display = null
         try { projection?.stop() } catch (_: Exception) { }
         projection = null
