@@ -107,9 +107,8 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
-                <include
+                <androidx.compose.ui.platform.ComposeView
                     android:id="@+id/view_account"
-                    layout="@layout/view_account"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:layout_constraintEnd_toEndOf="parent"
