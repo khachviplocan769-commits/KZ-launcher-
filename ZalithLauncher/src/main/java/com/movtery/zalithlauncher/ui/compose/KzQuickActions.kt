@@ -7,29 +7,27 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.onSizeChanged
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -49,9 +47,7 @@ object KzQuickActions {
         onInstallLong: Runnable,
         onLogs: Runnable
     ) {
-        view.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
-        )
+        view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         view.setContent {
             MaterialTheme {
                 QuickActionsContent(
@@ -97,69 +93,56 @@ private fun QuickActionsContent(
             QuickActionItem("logs", "↗", "Logs", onLogs)
         )
     }
-    val actions = remember {
+    val actions = remember(defaults) {
         val order = preferences.getString("quick_action_order", null)
-            ?.split(",")
-            ?.filter { it.isNotBlank() }
-            .orEmpty()
+            ?.split(",")?.filter { it.isNotBlank() }.orEmpty()
         val byId = defaults.associateBy { it.id }
         mutableStateListOf<QuickActionItem>().apply {
             addAll(order.mapNotNull(byId::get))
-            defaults.filterNot { item -> order.contains(item.id) }.forEach(::add)
+            defaults.filterNot { it.id in order }.forEach(::add)
         }
     }
     var itemWidthPx by remember { mutableIntStateOf(1) }
     var draggedId by remember { mutableStateOf<String?>(null) }
     var dragDistance by remember { mutableStateOf(0f) }
 
+    fun moveDraggedItem(id: String, deltaX: Float) {
+        if (itemWidthPx <= 0) return
+        dragDistance += deltaX
+        val steps = (dragDistance / itemWidthPx).toInt()
+        if (steps == 0) return
+        val from = actions.indexOfFirst { it.id == id }
+        if (from < 0) return
+        val to = (from + steps).coerceIn(0, actions.lastIndex)
+        if (to != from) {
+            val moving = actions.removeAt(from)
+            actions.add(to, moving)
+            dragDistance -= steps * itemWidthPx
+        }
+    }
+
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 5.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         actions.forEach { item ->
             QuickAction(
                 item = item,
-                modifier = Modifier
-                    .weight(1f)
-                    .onSizeChanged { itemWidthPx = it.width }
-                    .pointerInput(item.id, itemWidthPx) {
-                        detectDragGesturesAfterLongPress(
-                            onDragStart = {
-                                draggedId = item.id
-                                dragDistance = 0f
-                            },
-                            onDragEnd = {
-                                draggedId = null
-                                dragDistance = 0f
-                                preferences.edit()
-                                    .putString("quick_action_order", actions.joinToString(",") { it.id })
-                                    .apply()
-                            },
-                            onDragCancel = {
-                                draggedId = null
-                                dragDistance = 0f
-                            },
-                            onDrag = { change, amount ->
-                                change.consume()
-                                if (draggedId == item.id && itemWidthPx > 0) {
-                                    dragDistance += amount.x
-                                    val steps = (dragDistance / itemWidthPx).toInt()
-                                    if (steps != 0) {
-                                        val from = actions.indexOfFirst { it.id == item.id }
-                                        val to = (from + steps).coerceIn(0, actions.lastIndex)
-                                        if (from >= 0 && to != from) {
-                                            val moving = actions.removeAt(from)
-                                            actions.add(to, moving)
-                                            dragDistance -= steps * itemWidthPx
-                                        }
-                                    }
-                                }
-                            }
-                        )
-                    },
-                isDragging = draggedId == item.id
+                isDragging = draggedId == item.id,
+                onItemSize = { itemWidthPx = it },
+                onDragStart = {
+                    draggedId = item.id
+                    dragDistance = 0f
+                },
+                onDrag = { moveDraggedItem(item.id, it) },
+                onDragEnd = {
+                    draggedId = null
+                    dragDistance = 0f
+                    preferences.edit()
+                        .putString("quick_action_order", actions.joinToString(",") { it.id })
+                        .apply()
+                },
+                modifier = Modifier.weight(1f)
             )
         }
     }
@@ -169,11 +152,16 @@ private fun QuickActionsContent(
 @Composable
 private fun QuickAction(
     item: QuickActionItem,
-    modifier: Modifier = Modifier,
-    isDragging: Boolean
+    isDragging: Boolean,
+    onItemSize: (Int) -> Unit,
+    onDragStart: () -> Unit,
+    onDrag: (Float) -> Unit,
+    onDragEnd: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
+            .onSizeChanged { onItemSize(it.width) }
             .background(
                 if (isDragging) Color(0x664B3470) else Color(0x331B1728),
                 RoundedCornerShape(11.dp)
@@ -183,14 +171,27 @@ private fun QuickAction(
                 if (isDragging) Color(0xFFB58CFF) else Color(0x33C7A8FF),
                 RoundedCornerShape(11.dp)
             )
-            .combinedClickable(
-                onClick = item.onClick,
-                onLongClick = item.onLongClick
-            )
-            .padding(horizontal = 2.dp, vertical = 6.dp),
+            .combinedClickable(onClick = item.onClick, onLongClick = item.onLongClick)
+            .padding(horizontal = 2.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp)
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
+        Text(
+            text = "⠿",
+            modifier = Modifier.pointerInput(item.id) {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { onDragStart() },
+                    onDragEnd = { onDragEnd() },
+                    onDragCancel = { onDragEnd() },
+                    onDrag = { change, amount ->
+                        change.consume()
+                        onDrag(amount.x)
+                    }
+                )
+            },
+            color = Color(0xFF9183A8),
+            fontSize = 8.sp
+        )
         Text(
             text = item.glyph,
             color = Color(0xFFD7BFFF),
