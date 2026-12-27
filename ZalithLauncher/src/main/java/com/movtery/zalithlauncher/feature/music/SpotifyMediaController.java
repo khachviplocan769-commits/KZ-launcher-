@@ -1,6 +1,7 @@
 package com.movtery.zalithlauncher.feature.music;
 
 import android.content.ComponentName;
+import android.graphics.Bitmap;
 import android.content.Context;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
@@ -58,6 +59,14 @@ public final class SpotifyMediaController {
         CharSequence value = metadata == null ? null
                 : metadata.getText(MediaMetadata.METADATA_KEY_ARTIST);
         return value == null ? "Mở Spotify để chọn bài hát" : value.toString();
+    }
+
+    public static Bitmap getArtwork(MediaController controller) {
+        MediaMetadata metadata = controller == null ? null : controller.getMetadata();
+        if (metadata == null) return null;
+        Bitmap artwork = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART);
+        return artwork != null ? artwork
+                : metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
     }
 
     public static boolean isPlaying(MediaController controller) {
