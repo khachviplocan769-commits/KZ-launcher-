@@ -378,6 +378,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     return;
                 }
                 java.io.File pictures = getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES);
+                if (pictures == null) {
+                    bitmap.recycle();
+                    Toast.makeText(this, "Bộ nhớ ngoài không khả dụng.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 java.io.File folder = new java.io.File(pictures, "KZLauncher");
                 if (!folder.exists() && !folder.mkdirs()) {
                     bitmap.recycle();
