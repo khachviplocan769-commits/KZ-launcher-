@@ -49,7 +49,8 @@ abstract class AbstractResourceDownloadFragment(
     private val classify: Classify,
     private val categoryList: List<Category>,
     private val showModloader: Boolean,
-    private val recommendedPlatform: Platform = Platform.CURSEFORGE
+    private val recommendedPlatform: Platform = Platform.CURSEFORGE,
+    private val initialQuery: String = ""
 ) : FragmentWithAnim(R.layout.fragment_download_resource) {
     private lateinit var binding: FragmentDownloadResourceBinding
 
@@ -58,7 +59,7 @@ abstract class AbstractResourceDownloadFragment(
     private lateinit var mCategoryAdapter: ObjectSpinnerAdapter<Category>
     private lateinit var mModLoaderAdapter: ObjectSpinnerAdapter<ModLoader>
     private var mCurrentPlatform: Platform = Platform.CURSEFORGE
-    private val mFilters: Filters = Filters()
+    private val mFilters: Filters = Filters().apply { name = initialQuery }
 
     private val mInfoAdapter = InfoAdapter(parentFragment,
         object : InfoAdapter.CallSearchListener {
@@ -118,6 +119,7 @@ abstract class AbstractResourceDownloadFragment(
             nameEdit.doAfterTextChanged { text ->
                 mFilters.name = text?.toString() ?: ""
             }
+            if (initialQuery.isNotBlank()) nameEdit.setText(initialQuery)
             nameEdit.setOnEditorActionListener { _, _, _ ->
                 search()
                 nameEdit.clearFocus()
@@ -178,7 +180,7 @@ abstract class AbstractResourceDownloadFragment(
             initSpinnerIndex()
 
             reset.setOnClickListener {
-                nameEdit.setText("")
+                nameEdit.setText(initialQuery)
                 initSpinnerIndex()
                 binding.selectedMcVersionView.text = null
                 mFilters.mcVersion = null
