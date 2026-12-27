@@ -97,7 +97,7 @@
                     app:srcCompat="@drawable/ic_menu_custom_controls" />
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="@dimen/_70sdp"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
@@ -128,7 +128,7 @@
                     app:srcCompat="@drawable/ic_setting_game" />
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="@dimen/_70sdp"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
@@ -159,7 +159,7 @@
                     app:srcCompat="@drawable/ic_setting_launcher" />
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="@dimen/_70sdp"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
@@ -190,7 +190,7 @@
                     app:srcCompat="@drawable/ic_setting_experimental" />
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="@dimen/_70sdp"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
