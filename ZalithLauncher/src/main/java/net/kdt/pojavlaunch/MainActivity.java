@@ -18,6 +18,7 @@ import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.os.IBinder;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -49,6 +50,7 @@ import com.movtery.zalithlauncher.feature.ProfileLanguageSelector;
 import com.movtery.zalithlauncher.feature.background.BackgroundManager;
 import com.movtery.zalithlauncher.feature.background.BackgroundType;
 import com.movtery.zalithlauncher.feature.log.Logging;
+import com.movtery.zalithlauncher.feature.music.SpotifyMediaController;
 import com.movtery.zalithlauncher.feature.version.Version;
 import com.movtery.zalithlauncher.feature.version.VersionInfo;
 import com.movtery.zalithlauncher.launch.LaunchGame;
@@ -286,6 +288,52 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         super.onResume();
         if (AllStaticSettings.enableGyro) mGyroControl.enable();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 1);
+        refreshInGameSpotify();
+    }
+
+    private void refreshInGameSpotify() {
+        if (mGameMenuBinding == null) return;
+
+        boolean hasAccess = SpotifyMediaController.hasNotificationAccess(this);
+        android.media.session.MediaController controller =
+                SpotifyMediaController.getController(this);
+
+        mGameMenuBinding.gameSpotifyTrackTitle.setText(
+                SpotifyMediaController.getTitle(controller));
+        mGameMenuBinding.gameSpotifyTrackArtist.setText(
+                SpotifyMediaController.getArtist(controller));
+
+        android.graphics.Bitmap artwork = SpotifyMediaController.getArtwork(controller);
+        if (artwork != null) {
+            mGameMenuBinding.gameSpotifyAlbumArt.setImageBitmap(artwork);
+        } else {
+            mGameMenuBinding.gameSpotifyAlbumArt.setImageResource(R.drawable.ic_minecraft);
+        }
+
+        mGameMenuBinding.gameSpotifyConnect.setText(
+                hasAccess ? "Mở Spotify" : "Cấp quyền Spotify");
+        mGameMenuBinding.gameSpotifyToggle.setText(
+                SpotifyMediaController.isPlaying(controller) ? "Ⅱ" : "▶");
+
+        boolean sessionAvailable = controller != null;
+        mGameMenuBinding.gameSpotifyPrevious.setEnabled(sessionAvailable);
+        mGameMenuBinding.gameSpotifyToggle.setEnabled(sessionAvailable);
+        mGameMenuBinding.gameSpotifyNext.setEnabled(sessionAvailable);
+    }
+
+    private void openSpotifyFromGameMenu() {
+        if (!SpotifyMediaController.hasNotificationAccess(this)) {
+            startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+            return;
+        }
+
+        Intent spotifyIntent = getPackageManager().getLaunchIntentForPackage("com.spotify.music");
+        if (spotifyIntent != null) {
+            startActivity(spotifyIntent);
+        } else {
+            Toast.makeText(this, "Spotify chưa được cài đặt.", Toast.LENGTH_SHORT).show();
+        }
+        refreshInGameSpotify();
     }
 
     @Override
@@ -574,6 +622,21 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.openFpsInfo.setOnCheckedChangeListener(this);
             this.binding.openFpsInfoLayout.setOnClickListener(this);
 
+            this.binding.gameSpotifyConnect.setOnClickListener(v -> openSpotifyFromGameMenu());
+            this.binding.gameSpotifyPrevious.setOnClickListener(v -> {
+                SpotifyMediaController.previous(SpotifyMediaController.getController(MainActivity.this));
+                refreshInGameSpotify();
+            });
+            this.binding.gameSpotifyToggle.setOnClickListener(v -> {
+                SpotifyMediaController.toggle(SpotifyMediaController.getController(MainActivity.this));
+                refreshInGameSpotify();
+            });
+            this.binding.gameSpotifyNext.setOnClickListener(v -> {
+                SpotifyMediaController.next(SpotifyMediaController.getController(MainActivity.this));
+                refreshInGameSpotify();
+            });
+            refreshInGameSpotify();
+
             this.binding.resolutionScaler.setOnSeekBarChangeListener(this);
             this.binding.resolutionScalerRemove.setOnClickListener(this);
             this.binding.resolutionScalerAdd.setOnClickListener(this);
@@ -802,7 +865,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             EventBus.getDefault().post(new RefreshHotbarEvent());
         }
         @Override public void onDrawerSlide(@NonNull View drawerView, float slideOffset) {}
-        @Override public void onDrawerOpened(@NonNull View drawerView) {}
+        @Override public void onDrawerOpened(@NonNull View drawerView) {
+            refreshInGameSpotify();
+        }
         @Override public void onDrawerClosed(@NonNull View drawerView) {}
         @Override public void onDrawerStateChanged(int newState) {
             //需要在菜单状态改变的时候，关闭Hotbar类型的Spinner，这个库并没有自动关闭的功能，所以需要这么做
