@@ -555,6 +555,7 @@
     <string name="game_tip_mc_info">Minecraft Info:</string>
     <!-- Download -->
     <string name="download_classify_mod">Download Mod</string>
+    <string name="download_classify_client">Client</string>
     <string name="download_classify_modpack">Download Modpack</string>
     <string name="download_classify_resource_pack">Download Resource Pack</string>
     <string name="download_classify_world">Download World</string>
