@@ -4,30 +4,44 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- K: angular purple monogram -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#6500C8"
-        android:strokeWidth="8"
-        android:strokeLineJoin="round"
-        android:pathData="M22,24 L22,84 M22,58 L55,24 M22,58 L57,84" />
-    <path
-        android:fillColor="#A020F0"
-        android:strokeColor="#D66BFF"
-        android:strokeWidth="1.8"
-        android:strokeLineJoin="round"
-        android:pathData="M18,20 L31,20 L31,48 L55,20 L72,20 L43,53 L74,88 L56,88 L31,59 L31,88 L18,88 Z" />
-    <!-- Z: sharp-edged, matching weight -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#6500C8"
-        android:strokeWidth="8"
-        android:strokeLineJoin="round"
-        android:pathData="M56,25 L91,25 L56,82 L91,82" />
-    <path
-        android:fillColor="#8F12E8"
-        android:strokeColor="#D66BFF"
-        android:strokeWidth="1.8"
-        android:strokeLineJoin="round"
-        android:pathData="M55,20 L94,20 L94,31 L72,77 L94,77 L94,89 L52,89 L52,78 L75,32 L55,32 Z" />
+
+    <!-- Sweeping upper and lower energy arcs -->
+    <path android:fillColor="#00000000" android:strokeColor="#6500D8"
+        android:strokeWidth="4.5" android:strokeLineCap="round"
+        android:pathData="M20,35 C31,13 58,8 79,21" />
+    <path android:fillColor="#00000000" android:strokeColor="#B000FF"
+        android:strokeWidth="2.0" android:strokeLineCap="round"
+        android:pathData="M20,35 C31,13 58,8 79,21" />
+    <path android:fillColor="#00000000" android:strokeColor="#6500D8"
+        android:strokeWidth="4.5" android:strokeLineCap="round"
+        android:pathData="M29,87 C48,101 74,96 88,77" />
+    <path android:fillColor="#00000000" android:strokeColor="#B000FF"
+        android:strokeWidth="2.0" android:strokeLineCap="round"
+        android:pathData="M29,87 C48,101 74,96 88,77" />
+
+    <!-- Fast diagonal streaks framing the monogram -->
+    <path android:fillColor="#8A00F5"
+        android:pathData="M69,13 L94,3 L78,25 L70,28 L83,11 Z" />
+    <path android:fillColor="#7100D8"
+        android:pathData="M13,82 L3,104 L27,87 L30,80 L12,94 Z" />
+
+    <!-- K: angular, forward-leaning silhouette with neon edge -->
+    <path android:fillColor="#5100B8"
+        android:pathData="M18,34 L34,34 L29,53 L53,35 L73,35 L48,56 L69,79 L49,79 L33,61 L28,79 L12,79 Z" />
+    <path android:fillColor="#B000FF"
+        android:strokeColor="#E34CFF" android:strokeWidth="1.2"
+        android:strokeLineJoin="miter"
+        android:pathData="M18,32 L34,32 L29,52 L53,34 L72,34 L47,56 L68,78 L49,78 L33,60 L28,78 L12,78 Z" />
+    <path android:fillColor="#7800E8"
+        android:pathData="M20,37 L29,37 L25,56 L52,37 L62,37 L39,56 L58,73 L51,73 L30,56 L24,74 L17,74 Z" />
+
+    <!-- Z: long sharp upper and lower bars, cut diagonal -->
+    <path android:fillColor="#5100B8"
+        android:pathData="M54,35 L94,35 L94,43 L69,70 L91,70 L91,80 L49,80 L49,72 L75,44 L54,44 Z" />
+    <path android:fillColor="#C000FF"
+        android:strokeColor="#F05CFF" android:strokeWidth="1.2"
+        android:strokeLineJoin="miter"
+        android:pathData="M54,33 L94,33 L94,41 L69,69 L91,69 L91,79 L49,79 L49,71 L75,43 L54,43 Z" />
+    <path android:fillColor="#7800E8"
+        android:pathData="M61,38 L86,38 L60,72 L84,72 L84,74 L54,74 L80,41 L61,41 Z" />
 </vector>
