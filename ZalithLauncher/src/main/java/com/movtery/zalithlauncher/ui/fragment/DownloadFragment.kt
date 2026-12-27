@@ -89,8 +89,8 @@ class DownloadFragment : FragmentWithAnim(R.layout.fragment_download) {
                 1 -> ModPackDownloadFragment(fragment)
                 2 -> ResourcePackDownloadFragment(fragment)
                 3 -> WorldDownloadFragment(fragment)
-                4 -> ShaderPackDownloadFragment(fragment)
-                5 -> ClientDownloadFragment()
+                4 -> ClientDownloadFragment()
+                5 -> ShaderPackDownloadFragment(fragment)
                 else -> ModDownloadFragment(fragment)
             }
         }
