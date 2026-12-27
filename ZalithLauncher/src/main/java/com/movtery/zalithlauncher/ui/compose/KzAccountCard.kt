@@ -96,7 +96,7 @@ private fun AccountCardContent(account: KzAccountCard.AccountState) {
         Column(
             modifier = Modifier
                 .background(Color(0x221D152B))
-                .padding(horizontal = 18.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
@@ -107,12 +107,12 @@ private fun AccountCardContent(account: KzAccountCard.AccountState) {
                     }
                 },
                 update = { imageView -> imageView.setImageDrawable(account.avatar) },
-                modifier = Modifier.size(52.dp)
+                modifier = Modifier.size(40.dp)
             )
             Text(
                 text = account.username,
                 color = Color(0xFFF3EDFF),
-                fontSize = 14.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
