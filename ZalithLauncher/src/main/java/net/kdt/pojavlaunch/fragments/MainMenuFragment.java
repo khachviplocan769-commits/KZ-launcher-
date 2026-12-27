@@ -24,6 +24,7 @@ import com.movtery.zalithlauncher.event.single.LaunchGameEvent;
 import com.movtery.zalithlauncher.event.single.RefreshVersionsEvent;
 import com.movtery.zalithlauncher.feature.music.SpotifyMediaController;
 import com.movtery.zalithlauncher.ui.compose.KzHomeHeader;
+import com.movtery.zalithlauncher.ui.compose.KzAccountCard;
 import com.movtery.zalithlauncher.ui.compose.KzLaunchButton;
 import com.movtery.zalithlauncher.ui.compose.KzQuickActions;
 import com.movtery.zalithlauncher.ui.compose.KzSpotifyCard;
@@ -39,7 +40,8 @@ import com.movtery.zalithlauncher.ui.fragment.FilesFragment;
 import com.movtery.zalithlauncher.ui.fragment.FragmentWithAnim;
 import com.movtery.zalithlauncher.ui.fragment.VersionManagerFragment;
 import com.movtery.zalithlauncher.ui.fragment.VersionsListFragment;
-import com.movtery.zalithlauncher.ui.subassembly.account.AccountViewWrapper;
+import com.movtery.zalithlauncher.feature.accounts.AccountsManager;
+import com.movtery.zalithlauncher.ui.fragment.AccountFragment;
 import com.movtery.zalithlauncher.utils.path.PathManager;
 import com.movtery.zalithlauncher.utils.ZHTools;
 import com.movtery.zalithlauncher.utils.anim.ViewAnimUtils;
@@ -54,7 +56,6 @@ import org.greenrobot.eventbus.ThreadMode;
 public class MainMenuFragment extends FragmentWithAnim {
     public static final String TAG = "MainMenuFragment";
     private FragmentLauncherBinding binding;
-    private AccountViewWrapper accountViewWrapper;
 
     public MainMenuFragment() {
         super(R.layout.fragment_launcher);
@@ -66,8 +67,11 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding = FragmentLauncherBinding.inflate(getLayoutInflater());
         KzHomeHeader.install(binding.kzHomeHeader);
         KzVersionSelector.install(binding.versionContent);
-        accountViewWrapper = new AccountViewWrapper(this, binding.viewAccount);
-        accountViewWrapper.refreshAccountInfo();
+        KzAccountCard.install(
+                binding.viewAccount,
+                () -> ZHTools.swapFragmentWithAnim(this, AccountFragment.class, AccountFragment.TAG, null)
+        );
+        refreshAccountCard();
         return binding.getRoot();
     }
 
@@ -185,9 +189,15 @@ public class MainMenuFragment extends FragmentWithAnim {
         }
     }
 
+    private void refreshAccountCard() {
+        if (binding != null && getContext() != null) {
+            KzAccountCard.update(requireContext(), AccountsManager.INSTANCE.getCurrentAccount());
+        }
+    }
+
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void event(AccountUpdateEvent event) {
-        if (accountViewWrapper != null) accountViewWrapper.refreshAccountInfo();
+        refreshAccountCard();
     }
 
     @Override
