@@ -359,7 +359,7 @@ class ClientDownloadFragment :
 
     private data class ClientProject(
         val name: String,
-        val repository: String,
+        val repository: String?,
         val description: String,
         val loader: String,
         val supportedVersions: String,
