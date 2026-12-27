@@ -36,7 +36,7 @@ import java.util.Date
  * Only real .jar release assets are offered for direct installation. Projects without
  * GitHub release assets link to their official download page instead of fabricating a file.
  */
-class ClientDownloadFragment(parentFragment: androidx.fragment.app.Fragment? = null) :
+class ClientDownloadFragment :
     FragmentWithAnim(R.layout.fragment_download_resource) {
 
     private lateinit var binding: FragmentDownloadResourceBinding
@@ -309,7 +309,7 @@ class ClientDownloadFragment(parentFragment: androidx.fragment.app.Fragment? = n
         fun toProject(releases: List<ClientRelease>) = ClientProject(
             name,
             repository,
-            description + if (archived) " (Archived project)" else "",
+            description + if (archived) " (Archived project)" else "" + " Android/Pojav compatibility chưa được xác minh.",
             loader,
             supportedVersions,
             downloadUrl,
@@ -339,20 +339,20 @@ class ClientDownloadFragment(parentFragment: androidx.fragment.app.Fragment? = n
         private val CLIENTS = listOf(
             ClientDefinition(
                 "Meteor Client", "MeteorDevelopment/meteor-client",
-                "Open-source utility client. GitHub Releases hiện không cung cấp JAR.",
-                "Fabric", "Các phiên bản theo trang tải chính thức",
+                "Open-source utility client. Tải trực tiếp từ trang chính thức; GitHub Releases không đính kèm JAR.",
+                "Fabric", "26.4.1 hiện tại; archive từ 1.21.4 trở lên",
                 "https://meteorclient.com/download"
             ),
             ClientDefinition(
                 "LiquidBounce", "CCBlueX/LiquidBounce",
                 "Fabric hacked client. GitHub Releases không đính kèm JAR; dùng trang tải chính thức.",
-                "Fabric", "1.21.11 và 26.x (xem trang tải để chọn đúng build)",
+                "Fabric", "26.3; legacy 1.21.11",
                 "https://liquidbounce.net/download"
             ),
             ClientDefinition(
                 "Wurst Client", "Wurst-Imperium/Wurst7",
                 "Wurst 7 — cài như một Fabric mod; GitHub Releases không có JAR.",
-                "Fabric", "Các phiên bản được dự án công bố",
+                "Fabric", "26.3, 26.2, 26.1.2, 1.21.11",
                 "https://www.wurstclient.net/download/"
             ),
             ClientDefinition(
@@ -368,9 +368,15 @@ class ClientDownloadFragment(parentFragment: androidx.fragment.app.Fragment? = n
                 "https://github.com/BleachDev/BleachHack/releases"
             ),
             ClientDefinition(
-                "3arthh4ck", "3arthqu4ke/3arthh4ck",
-                "Client legacy; repository đã được lưu trữ, chỉ nên dùng cho phiên bản tương thích cũ.",
-                "Legacy", "Legacy — xem yêu cầu trong repository",
+                "3arthh4ck (Fabric)", "3arthh4ckDevelopment/3arthh4ck-Fabric",
+                "Bản tiếp nối cộng đồng của 3arthh4ck; dự án cảnh báo một số module chưa hoàn thiện.",
+                "Fabric", "1.20.4 và 1.21",
+                "https://github.com/3arthh4ckDevelopment/3arthh4ck-Fabric/releases"
+            ),
+            ClientDefinition(
+                "3arthh4ck Legacy", "3arthqu4ke/3arthh4ck",
+                "Client utility cũ; repository đã lưu trữ.",
+                "Forge", "1.12.2",
                 "https://github.com/3arthqu4ke/3arthh4ck/releases",
                 archived = true
             )
