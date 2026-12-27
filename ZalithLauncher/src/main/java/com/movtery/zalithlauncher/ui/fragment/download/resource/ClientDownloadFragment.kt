@@ -89,10 +89,12 @@ class ClientDownloadFragment :
         Task.runTask {
             val api = ApiHandler("https://api.github.com")
             CLIENTS.map { definition ->
-                val releases = runCatching {
-                    api.get("repos/${definition.repository}/releases?per_page=10", JsonArray::class.java)
-                        ?.let(::parseReleases).orEmpty()
-                }.getOrElse { emptyList() }
+                val releases = definition.repository?.let { repository ->
+                    runCatching {
+                        api.get("repos/$repository/releases?per_page=10", JsonArray::class.java)
+                            ?.let(::parseReleases).orEmpty()
+                    }.getOrElse { emptyList() }
+                }.orEmpty()
                 definition.toProject(releases)
             }
         }.ended(TaskExecutors.getAndroidUI()) { result ->
@@ -183,7 +185,7 @@ class ClientDownloadFragment :
             itemBinding.apply {
                 titleTextview.text = project.name
                 descriptionTextview.text = project.description
-                platformTextview.text = "GitHub"
+                platformTextview.text = if (project.repository != null) "GitHub" else "Official"
                 platformImageview.visibility = View.GONE
                 thumbnailImageview.setImageResource(R.drawable.ic_profile_mods)
                 categoriesLayout.removeAllViews()
@@ -227,7 +229,13 @@ class ClientDownloadFragment :
                         "Minecraft: ${project.supportedVersions}\nLoader: ${project.loader}"
                 )
                 .setPositiveButton(R.string.generic_open) { _, _ -> openExternal(project.downloadUrl) }
-                .setNeutralButton("GitHub source") { _, _ -> openExternal("https://github.com/${project.repository}") }
+                .apply {
+                    if (project.repository != null) {
+                        setNeutralButton("GitHub source") { _, _ ->
+                            openExternal("https://github.com/${project.repository}")
+                        }
+                    }
+                }
                 .setNegativeButton(R.string.generic_cancel, null)
                 .show()
             return
@@ -242,7 +250,13 @@ class ClientDownloadFragment :
                 val (release, asset) = assets[index]
                 installAsset(project, release, asset)
             }
-            .setNeutralButton("GitHub source") { _, _ -> openExternal("https://github.com/${project.repository}") }
+            .apply {
+                if (project.repository != null) {
+                    setNeutralButton("GitHub source") { _, _ ->
+                        openExternal("https://github.com/${project.repository}")
+                    }
+                }
+            }
             .setNegativeButton(R.string.generic_cancel, null)
             .show()
     }
@@ -318,7 +332,7 @@ class ClientDownloadFragment :
 
     private data class ClientDefinition(
         val name: String,
-        val repository: String,
+        val repository: String?,
         val description: String,
         val loader: String,
         val supportedVersions: String,
@@ -399,48 +413,35 @@ class ClientDownloadFragment :
                 "https://github.com/3arthqu4ke/3arthh4ck/releases",
                 archived = true
             ),
-            // FPS / performance mods are listed in the same Client tab.
+            // Standalone desktop clients with built-in performance features.
+            // These are launchers/clients, not installable Minecraft .jar mods.
             ClientDefinition(
-                "Sodium", "CaffeineMC/sodium-fabric",
-                "FPS / Performance — thay thế renderer mặc định để tăng hiệu suất render. Lưu ý: Sodium có giới hạn tương thích trên launcher Android; cần đúng renderer/patch.",
-                "Fabric • FPS", "1.16.5–1.21.x; chọn đúng bản trong Releases",
-                "https://modrinth.com/mod/sodium/versions"
+                "Lunar Client", null,
+                "FPS Boost Client — client độc lập tích hợp tối ưu hiệu năng và nhiều tính năng PvP. Chỉ có installer desktop; không cài trực tiếp vào PojavLauncher.",
+                "Standalone • FPS Boost • Windows/macOS/Linux",
+                "Minecraft Java 1.7.10 đến các phiên bản mới; chọn trong launcher",
+                "https://www.lunarclient.com/download"
             ),
             ClientDefinition(
-                "Lithium", "CaffeineMC/lithium-fabric",
-                "FPS / Performance — tối ưu logic game, tick và xử lý nội bộ; không phải mod tăng FPS render trực tiếp.",
-                "Fabric • FPS", "1.16.2–1.21.x; chọn đúng bản trong Releases",
-                "https://modrinth.com/mod/lithium/versions"
+                "Dawn Client (formerly Feather)", null,
+                "FPS Boost Client — kế thừa Feather, tích hợp performance enhancements và mod manager. Chỉ dành cho desktop; không có bản Android chính thức.",
+                "Standalone • FPS Boost • Windows/macOS/Linux",
+                "Nhiều phiên bản Java; kiểm tra danh sách trong launcher",
+                "https://dawn.gg/"
             ),
             ClientDefinition(
-                "FerriteCore", "malte0811/FerriteCore",
-                "FPS / Performance — giảm mức sử dụng RAM của Minecraft và mod; hữu ích khi thiếu bộ nhớ.",
-                "Fabric / Forge / NeoForge • FPS", "Nhiều phiên bản; chọn đúng loader trong Releases",
-                "https://modrinth.com/mod/ferrite-core/versions"
+                "Laby Client (formerly LabyMod)", null,
+                "FPS Boost Client — client desktop tích hợp tối ưu hiệu năng, PvP và hơn 190 tính năng/mod. Trang chính thức ghi rõ chỉ dành cho máy tính.",
+                "Standalone • FPS Boost • Windows/macOS/Linux",
+                "Forge 1.12.2, 1.20.1–26.3; NeoForge 26.1.2 và 26.3",
+                "https://laby.net/client"
             ),
             ClientDefinition(
-                "Entity Culling", "tr7zw/EntityCulling",
-                "FPS / Performance — bỏ render entity và block entity bị che khuất; hiệu quả tùy cảnh và số lượng entity.",
-                "Fabric / Forge / NeoForge • FPS", "1.19.4+ hiện được hỗ trợ; bản cũ có thể đã ngừng hỗ trợ",
-                "https://modrinth.com/mod/entityculling/versions"
-            ),
-            ClientDefinition(
-                "ImmediatelyFast", "RaphiMC/ImmediatelyFast",
-                "FPS / Performance — tối ưu render entity, particles, text, GUI/HUD và block entity; lợi ích phụ thuộc nghẽn CPU.",
-                "Fabric / NeoForge • FPS", "Nhiều phiên bản; chọn đúng loader trong Releases",
-                "https://modrinth.com/mod/immediatelyfast/versions"
-            ),
-            ClientDefinition(
-                "More Culling", "FxMorin/MoreCulling",
-                "FPS / Performance — tối ưu culling để bỏ qua các phần không nhìn thấy; cần kiểm tra dependency theo từng phiên bản.",
-                "Fabric / Forge / NeoForge • FPS", "Chọn phiên bản Minecraft và loader tương ứng",
-                "https://modrinth.com/mod/moreculling/versions"
-            ),
-            ClientDefinition(
-                "Dynamic FPS", "juliand665/Dynamic-FPS",
-                "FPS / Power saving — giảm tài nguyên khi game chạy nền hoặc mất focus; không làm tăng FPS khi đang chơi bình thường.",
-                "Fabric / Forge / NeoForge • FPS", "Nhiều phiên bản; chọn đúng loader trong Releases",
-                "https://modrinth.com/mod/dynamic-fps/versions"
+                "Badlion Client", null,
+                "FPS Boost Client — client PvP có tối ưu FPS; hiện được khởi chạy thông qua Lunar Client Launcher, không phải APK Android.",
+                "Standalone • FPS Boost • Desktop (qua Lunar)",
+                "Nhiều phiên bản Minecraft; chọn trong Lunar Launcher",
+                "https://www.badlion.net/en"
             )
         )
     }
