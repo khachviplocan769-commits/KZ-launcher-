@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.provider.Settings;
 import android.media.session.MediaController;
+import android.widget.ImageView;
 import android.widget.Button;
 import android.widget.TextView;
 import android.view.LayoutInflater;
@@ -145,11 +146,15 @@ public class MainMenuFragment extends FragmentWithAnim {
         TextView artist = root.findViewById(R.id.spotify_track_artist);
         Button connect = root.findViewById(R.id.spotify_connect);
         Button toggle = root.findViewById(R.id.spotify_toggle);
+        ImageView artwork = root.findViewById(R.id.spotify_album_art);
 
         boolean hasAccess = SpotifyMediaController.hasNotificationAccess(requireContext());
         MediaController controller = SpotifyMediaController.getController(requireContext());
         title.setText(SpotifyMediaController.getTitle(controller));
         artist.setText(SpotifyMediaController.getArtist(controller));
+        android.graphics.Bitmap albumArt = SpotifyMediaController.getArtwork(controller);
+        if (albumArt != null) artwork.setImageBitmap(albumArt);
+        else artwork.setImageResource(R.drawable.ic_minecraft);
         connect.setText(hasAccess ? "Mở Spotify" : "Cấp quyền");
         toggle.setText(SpotifyMediaController.isPlaying(controller) ? "Ⅱ" : "▶");
     }
