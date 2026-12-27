@@ -15,11 +15,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,8 +25,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -37,9 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
@@ -132,23 +125,7 @@ private fun SettingsComposeContent(
     )
     val glyphs = listOf("▣", "⌁", "⚙", "◈", "◇", "⚡")
     var selectedPage by rememberSaveable { mutableIntStateOf(0) }
-    val context = LocalContext.current
-    val navPreferences = remember(context) {
-        context.getSharedPreferences("kz_home_layout", android.content.Context.MODE_PRIVATE)
-    }
-    val pageOrder = remember {
-        val saved = navPreferences.getString("settings_page_order", null)
-            ?.split(",")?.mapNotNull { it.toIntOrNull() }
-            ?.filter { it in 0..5 }.orEmpty()
-        mutableStateListOf<Int>().apply {
-            addAll(saved.distinct())
-            (0..5).filterNot { it in this }.forEach(::add)
-        }
-    }
-    // One item plus its spacing; reorder only after crossing a complete row.
-    val navItemHeightPx = with(LocalDensity.current) { 68.dp.toPx() }
-    var draggedPage by remember { mutableIntStateOf(-1) }
-    var navDragDistance by remember { mutableFloatStateOf(0f) }
+    val pageOrder = (0..5).toList()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -166,6 +143,7 @@ private fun SettingsComposeContent(
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(18.dp))
                     .background(Color(0xFF17151F))
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 7.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
@@ -199,49 +177,8 @@ private fun SettingsComposeContent(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .pointerInput(pageIndex) {
-                                detectDragGestures(
-                                    onDragStart = {
-                                        draggedPage = pageIndex
-                                        navDragDistance = 0f
-                                    },
-                                    onDragEnd = {
-                                        draggedPage = -1
-                                        navDragDistance = 0f
-                                        navPreferences.edit().putString(
-                                            "settings_page_order",
-                                            pageOrder.joinToString(",")
-                                        ).apply()
-                                    },
-                                    onDragCancel = {
-                                        draggedPage = -1
-                                        navDragDistance = 0f
-                                    },
-                                    onDrag = { change, amount ->
-                                        change.consume()
-                                        if (draggedPage == pageIndex) {
-                                            navDragDistance += amount.y
-                                            while (kotlin.math.abs(navDragDistance) >= navItemHeightPx) {
-                                                val direction = if (navDragDistance > 0f) 1 else -1
-                                                val from = pageOrder.indexOf(pageIndex)
-                                                val to = (from + direction).coerceIn(0, pageOrder.lastIndex)
-                                                if (from >= 0 && to != from) {
-                                                    val moving = pageOrder.removeAt(from)
-                                                    pageOrder.add(to, moving)
-                                                    navDragDistance -= direction * navItemHeightPx
-                                                } else {
-                                                    navDragDistance = 0f
-                                                    break
-                                                }
-                                            }
-                                        }
-                                    }
-                                )
-                            }
                             .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                if (draggedPage == pageIndex) Color(0x664B3470) else itemColor
-                            )
+                            .background(itemColor)
                             .clickable { selectedPage = pageIndex }
                             .padding(horizontal = 6.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -263,7 +200,7 @@ private fun SettingsComposeContent(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.padding(top = 8.dp))
                 Text(
                     text = "KZ LAUNCHER",
                     modifier = Modifier
