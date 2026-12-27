@@ -142,7 +142,7 @@ class ClientDownloadFragment :
         val filtered = projects.filter {
             query.isBlank() ||
                 it.name.contains(query, true) ||
-                it.repository.contains(query, true) ||
+                it.repository?.contains(query, true) == true ||
                 it.supportedVersions.contains(query, true) ||
                 it.description.contains(query, true)
         }
