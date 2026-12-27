@@ -12,6 +12,10 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences
 
 class AllSettings {
     companion object {
+        // KZ-exclusive performance profile
+        @JvmStatic
+        val kzPerformanceProfile = StringSettingUnit("kzPerformanceProfile", "balanced")
+
         // Video
         @JvmStatic
         val renderer = StringSettingUnit("renderer", "opengles2")
