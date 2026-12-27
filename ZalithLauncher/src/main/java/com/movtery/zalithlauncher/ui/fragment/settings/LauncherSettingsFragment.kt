@@ -3,7 +3,6 @@ package com.movtery.zalithlauncher.ui.fragment.settings
 import android.os.Bundle
 import android.content.Intent
 import android.provider.Settings
-import android.media.session.MediaController
 import android.widget.Toast
 import android.view.LayoutInflater
 import android.view.View
@@ -259,7 +258,9 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             val controller = SpotifyMediaController.getController(requireContext())
             title.text = SpotifyMediaController.getTitle(controller)
             artist.text = SpotifyMediaController.getArtist(controller)
-            SpotifyMediaController.getArtwork(controller)?.let(artwork::setImageBitmap)
+            val albumArt = SpotifyMediaController.getArtwork(controller)
+            if (albumArt != null) artwork.setImageBitmap(albumArt)
+            else artwork.setImageResource(R.drawable.ic_minecraft)
             connect.text = if (SpotifyMediaController.hasNotificationAccess(requireContext())) "Mở Spotify" else "Cấp quyền Spotify"
             toggle.text = if (SpotifyMediaController.isPlaying(controller)) "Ⅱ" else "▶"
         }
