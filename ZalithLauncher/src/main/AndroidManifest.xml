@@ -17,6 +17,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -42,6 +43,7 @@
         <meta-data
             android:name="android.max_aspect"
             android:value="ratio_float" />
+        <activity android:name="com.movtery.zalithlauncher.feature.recorder.KzRecorderActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity
             android:name="com.movtery.zalithlauncher.ui.activity.SplashActivity"
             android:exported="true"
@@ -113,6 +115,8 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
         </provider>
+
+        <service android:name="com.movtery.zalithlauncher.feature.recorder.KzScreenRecorderService" android:exported="false" android:foregroundServiceType="mediaProjection" />
 
         <service
             android:name="com.movtery.zalithlauncher.feature.music.SpotifyMediaSessionService"
