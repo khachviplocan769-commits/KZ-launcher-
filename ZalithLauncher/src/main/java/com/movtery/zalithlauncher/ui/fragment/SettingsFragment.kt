@@ -119,9 +119,10 @@ private fun SettingsComposeContent(
         stringResource(R.string.setting_category_control),
         stringResource(R.string.setting_category_game),
         stringResource(R.string.setting_category_launcher),
-        stringResource(R.string.setting_category_experimental)
+        stringResource(R.string.setting_category_experimental),
+        "KZ Boost"
     )
-    val glyphs = listOf("▣", "⌁", "⚙", "◈", "◇")
+    val glyphs = listOf("▣", "⌁", "⚙", "◈", "◇", "⚡")
     var selectedPage by rememberSaveable { mutableIntStateOf(0) }
 
     Surface(
@@ -246,13 +247,14 @@ private fun SettingsComposeContent(
 private class SettingsViewPagerAdapter(
     private val fragment: FragmentWithAnim
 ) : FragmentStateAdapter(fragment.requireActivity()) {
-    override fun getItemCount(): Int = 5
+    override fun getItemCount(): Int = 6
 
     override fun createFragment(position: Int): Fragment = when (position) {
         1 -> ControlSettingsFragment(fragment)
         2 -> GameSettingsFragment()
         3 -> LauncherSettingsFragment(fragment)
         4 -> ExperimentalSettingsFragment()
+        5 -> KzPerformanceSettingsFragment()
         else -> VideoSettingsFragment()
     }
 }
