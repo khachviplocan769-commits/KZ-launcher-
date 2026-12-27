@@ -12,7 +12,6 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import com.movtery.anim.AnimPlayer
 import com.movtery.anim.animations.Animations
 import com.movtery.zalithlauncher.R
@@ -31,7 +30,6 @@ import net.kdt.pojavlaunch.modloaders.modpacks.api.ApiHandler
 import com.kdt.mcgui.ProgressLayout
 import java.io.File
 import java.util.Date
-import java.util.Locale
 
 /**
  * Curated Minecraft client catalogue backed by each project's official GitHub Releases API.
@@ -144,7 +142,7 @@ class ClientDownloadFragment(parentFragment: androidx.fragment.app.Fragment? = n
                 it.description.contains(query, true)
         }
         adapter.submit(filtered)
-        showStatus(filtered.isEmpty() && !loading)
+        showStatus(if (filtered.isEmpty() && !loading) getString(R.string.download_search_no_result) else null)
     }
 
     private fun showStatus(message: String? = null) {
@@ -198,7 +196,7 @@ class ClientDownloadFragment(parentFragment: androidx.fragment.app.Fragment? = n
                 val latest = project.releases.firstOrNull()?.tag ?: "Manual download"
                 tagsLayout.addView(
                     com.movtery.zalithlauncher.feature.download.InfoAdapter.getTagTextView(
-                        itemView.context, R.string.download_info_version, latest
+                        itemView.context, R.string.download_info_latest_version, latest
                     )
                 )
                 val assetCount = project.releases.sumOf { it.assets.size }
@@ -278,7 +276,7 @@ class ClientDownloadFragment(parentFragment: androidx.fragment.app.Fragment? = n
     }
 
     private fun detectMcVersion(fileName: String): String? {
-        val match = Regex("""(?<![0-9])1\\.\\d+(?:\\.\\d+)?(?![0-9])""")
+        val match = Regex("""(?<![0-9])1\.\d+(?:\.\d+)?(?![0-9])""")
             .find(fileName) ?: return null
         return match.value
     }
