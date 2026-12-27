@@ -211,7 +211,7 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
         )
 
         deviceHasVulkan = Tools.checkVulkanSupport(context.packageManager)
-        SwitchSettingsWrapper(
+        val zinkPreferSystemDriver = SwitchSettingsWrapper(
             context,
             AllSettings.zinkPreferSystemDriver,
             binding.zinkPreferSystemDriverLayout,
@@ -219,7 +219,7 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
         )
         if (deviceHasVulkan) {
             zinkPreferSystemDriver.setOnCheckedChangeListener { buttonView, isChecked, listener ->
-                if (isChecked and ZHTools.isAdrenoGPU()) {
+                if (isChecked && ZHTools.isAdrenoGPU()) {
                     TipDialog.Builder(requireActivity())
                         .setTitle(R.string.generic_warning)
                         .setMessage(R.string.setting_zink_driver_adreno)
