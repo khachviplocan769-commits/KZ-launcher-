@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,12 +28,18 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
@@ -125,6 +132,22 @@ private fun SettingsComposeContent(
     )
     val glyphs = listOf("▣", "⌁", "⚙", "◈", "◇", "⚡")
     var selectedPage by rememberSaveable { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val navPreferences = remember(context) {
+        context.getSharedPreferences("kz_home_layout", android.content.Context.MODE_PRIVATE)
+    }
+    val pageOrder = remember {
+        val saved = navPreferences.getString("settings_page_order", null)
+            ?.split(",")?.mapNotNull { it.toIntOrNull() }
+            ?.filter { it in 0..5 }.orEmpty()
+        mutableStateListOf<Int>().apply {
+            addAll(saved.distinct())
+            (0..5).filterNot { it in this }.forEach(::add)
+        }
+    }
+    var navItemHeightPx by remember { mutableIntStateOf(1) }
+    var draggedPage by remember { mutableIntStateOf(-1) }
+    var navDragDistance by remember { mutableFloatStateOf(0f) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -161,28 +184,68 @@ private fun SettingsComposeContent(
                     letterSpacing = 1.2.sp
                 )
 
-                labels.forEachIndexed { index, label ->
-                    val selected = selectedPage == index
+                pageOrder.forEach { pageIndex ->
+                    val label = labels[pageIndex]
+                    val selected = selectedPage == pageIndex
                     val itemColor by animateColorAsState(
                         targetValue = if (selected) Color(0xFF34264D) else Color.Transparent,
-                        label = "settings_item_$index"
+                        label = "settings_item_$pageIndex"
                     )
                     val textColor by animateColorAsState(
                         targetValue = if (selected) Color(0xFFF1E8FF) else Color(0xFFAAA5B6),
-                        label = "settings_text_$index"
+                        label = "settings_text_$pageIndex"
                     )
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(itemColor)
-                            .clickable { selectedPage = index }
+                            .onSizeChanged { navItemHeightPx = it.height }
+                            .pointerInput(pageIndex, navItemHeightPx) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = {
+                                        draggedPage = pageIndex
+                                        navDragDistance = 0f
+                                    },
+                                    onDragEnd = {
+                                        draggedPage = -1
+                                        navDragDistance = 0f
+                                        navPreferences.edit().putString(
+                                            "settings_page_order",
+                                            pageOrder.joinToString(",")
+                                        ).apply()
+                                    },
+                                    onDragCancel = {
+                                        draggedPage = -1
+                                        navDragDistance = 0f
+                                    },
+                                    onDrag = { change, amount ->
+                                        change.consume()
+                                        if (draggedPage == pageIndex && navItemHeightPx > 0) {
+                                            navDragDistance += amount.y
+                                            val steps = (navDragDistance / navItemHeightPx).toInt()
+                                            if (steps != 0) {
+                                                val from = pageOrder.indexOf(pageIndex)
+                                                val to = (from + steps).coerceIn(0, pageOrder.lastIndex)
+                                                if (from >= 0 && to != from) {
+                                                    val moving = pageOrder.removeAt(from)
+                                                    pageOrder.add(to, moving)
+                                                    navDragDistance -= steps * navItemHeightPx
+                                                }
+                                            }
+                                        }
+                                    }
+                                )
+                            }
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(
+                                if (draggedPage == pageIndex) Color(0x664B3470) else itemColor
+                            )
+                            .clickable { selectedPage = pageIndex }
                             .padding(horizontal = 6.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = glyphs[index],
+                            text = glyphs[pageIndex],
                             color = if (selected) Color(0xFFD1B5FF) else Color(0xFF91899F),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
