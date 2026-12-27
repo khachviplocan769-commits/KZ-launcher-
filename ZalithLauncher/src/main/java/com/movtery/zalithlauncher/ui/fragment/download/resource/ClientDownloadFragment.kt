@@ -309,7 +309,7 @@ class ClientDownloadFragment :
         fun toProject(releases: List<ClientRelease>) = ClientProject(
             name,
             repository,
-            description + if (archived) " (Archived project)" else "" + " Android/Pojav compatibility chưa được xác minh.",
+            description + (if (archived) " (Archived project)" else "") + " Android/Pojav compatibility chưa được xác minh.",
             loader,
             supportedVersions,
             downloadUrl,
