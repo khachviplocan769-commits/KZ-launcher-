@@ -17,11 +17,17 @@ import com.movtery.zalithlauncher.utils.file.FileTools
 import net.kdt.pojavlaunch.Tools
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension
 
-class ModDownloadFragment(parentFragment: Fragment? = null) : AbstractResourceDownloadFragment(
+open class ModDownloadFragment(
+    parentFragment: Fragment? = null,
+    initialQuery: String = "",
+    recommendedPlatform: com.movtery.zalithlauncher.feature.download.enums.Platform = com.movtery.zalithlauncher.feature.download.enums.Platform.CURSEFORGE
+) : AbstractResourceDownloadFragment(
     parentFragment,
     Classify.MOD,
     CategoryUtils.getModCategory(),
-    true
+    true,
+    recommendedPlatform,
+    initialQuery
 ) {
     private var openDocumentLauncher: ActivityResultLauncher<Any>? = null
 
