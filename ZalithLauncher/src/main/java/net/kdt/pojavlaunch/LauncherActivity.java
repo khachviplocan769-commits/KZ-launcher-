@@ -421,7 +421,10 @@ public class LauncherActivity extends BaseActivity {
         refreshBackground();
         setPageOpacity(AllSettings.getPageOpacity().getValue());
         mSettingsButtonWrapper = new SettingsButtonWrapper(binding.settingButton);
-        mSettingsButtonWrapper.setOnTypeChangeListener(type -> ViewAnimUtils.setViewAnim(binding.settingButton, Animations.Pulse));
+        mSettingsButtonWrapper.setOnTypeChangeListener(type -> {
+            ViewAnimUtils.setViewAnim(binding.settingButton, Animations.Pulse);
+            binding.settingButtonLabel.setText(type == ButtonType.SETTINGS ? "SETTINGS" : "HOME");
+        });
         binding.downloadButton.setOnClickListener(v -> {
             Fragment fragment = getSupportFragmentManager().findFragmentById(binding.containerFragment.getId());
             if (fragment != null && !(fragment instanceof DownloadFragment || fragment instanceof DownloadModFragment)) {
