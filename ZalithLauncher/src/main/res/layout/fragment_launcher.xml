@@ -127,17 +127,10 @@
                     app:layout_constraintStart_toStartOf="parent"
                     tools:ignore="MissingConstraints" />
 
-                <TextView
+                <androidx.compose.ui.platform.ComposeView
                     android:id="@+id/kz_home_header"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
-                    android:layout_marginTop="@dimen/_16sdp"
-                    android:text="KZ LAUNCHER  /  MINECRAFT JAVA"
-                    android:textColor="@color/settings_category"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.08"
-                    android:textSize="@dimen/_11ssp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
