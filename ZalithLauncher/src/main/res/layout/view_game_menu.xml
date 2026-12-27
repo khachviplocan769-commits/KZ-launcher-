@@ -160,6 +160,30 @@
                     android:layout_marginTop="@dimen/_6sdp"
                     android:minHeight="@dimen/_36sdp"
                     android:text="● BẮT ĐẦU QUAY MÀN HÌNH" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_4sdp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/game_kz_screenshot"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/_36sdp"
+                        android:text="▣ CHỤP ẢNH" />
+
+                    <Button
+                        android:id="@+id/game_kz_media_library"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_4sdp"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/_36sdp"
+                        android:text="▶ THƯ VIỆN MEDIA" />
+                </LinearLayout>
             </LinearLayout>
 
             <TextView
