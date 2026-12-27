@@ -131,7 +131,7 @@ private fun SpotifyCardContent(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(62.dp)
+                        .size(48.dp)
                         .clip(RoundedCornerShape(11.dp))
                         .background(
                             Brush.linearGradient(
@@ -148,7 +148,7 @@ private fun SpotifyCardContent(
                             contentScale = ContentScale.Crop
                         )
                     } else {
-                        Text("♫", color = Color(0xFFE4D4FF), fontSize = 28.sp)
+                        Text("♫", color = Color(0xFFE4D4FF), fontSize = 21.sp)
                     }
                 }
                 Column(
@@ -205,7 +205,7 @@ private fun PlayerControl(
             .background(if (emphasized) Color(0xFF7650A8) else Color(0x332A2437))
             .border(1.dp, Color(0x44C7A8FF), RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = 7.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
