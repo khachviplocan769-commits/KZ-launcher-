@@ -184,6 +184,14 @@
                         android:minHeight="@dimen/_36sdp"
                         android:text="▶ THƯ VIỆN MEDIA" />
                 </LinearLayout>
+
+                <Button
+                    android:id="@+id/game_kz_performance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_4sdp"
+                    android:minHeight="@dimen/_36sdp"
+                    android:text="▤ THÔNG TIN HIỆU NĂNG" />
             </LinearLayout>
 
             <TextView
