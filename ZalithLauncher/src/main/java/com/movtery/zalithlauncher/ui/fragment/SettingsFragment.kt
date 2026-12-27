@@ -138,7 +138,7 @@ private fun SettingsComposeContent(
         ) {
             Column(
                 modifier = Modifier
-                    .width(104.dp)
+                    .width(92.dp)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(18.dp))
                     .background(Color(0xFF17151F))
@@ -177,14 +177,14 @@ private fun SettingsComposeContent(
                             .clip(RoundedCornerShape(12.dp))
                             .background(itemColor)
                             .clickable { selectedPage = index }
-                            .padding(horizontal = 7.dp, vertical = 10.dp),
+                            .padding(horizontal = 6.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text(
                             text = glyphs[index],
                             color = if (selected) Color(0xFFD1B5FF) else Color(0xFF91899F),
-                            fontSize = 19.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
