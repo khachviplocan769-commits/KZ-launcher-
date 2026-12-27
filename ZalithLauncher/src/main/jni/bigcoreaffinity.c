@@ -2,8 +2,9 @@
 // Created by maks on 19.06.2023.
 //
 
-#define _GNU_SOURCE // we are GNU GPLv3
+#define _GNU_SOURCE
 
+#include <errno.h>
 #include <linux/limits.h>
 #include <unistd.h>
 #include <stdio.h>
@@ -12,44 +13,98 @@
 #include <sched.h>
 #include <string.h>
 
-#define FREQ_MAX 256
-void bigcore_format_cpu_path(char* buffer, unsigned int cpu_core) {
-    snprintf(buffer, PATH_MAX, "/sys/devices/system/cpu/cpu%i/cpufreq/cpuinfo_max_freq", cpu_core);
-}
+#define FREQ_MAX 64
 
-void bigcore_set_affinity() {
+static int bigcore_read_max_frequency(unsigned int cpu_core, unsigned long *frequency) {
     char path_buffer[PATH_MAX];
     char freq_buffer[FREQ_MAX];
-    char* discard;
-    unsigned long core_freq;
-    unsigned long max_freq = 0;
-    unsigned int corecnt = 0;
-    unsigned int big_core_id = 0;
-    while(1) {
-        bigcore_format_cpu_path(path_buffer, corecnt);
-        int corefreqfd = open(path_buffer, O_RDONLY);
-        if(corefreqfd != -1) {
-            ssize_t read_count = read(corefreqfd, freq_buffer, FREQ_MAX);
-            close(corefreqfd);
-            freq_buffer[read_count] = 0;
-            core_freq = strtoul(freq_buffer, &discard, 10);
-            if(core_freq >= max_freq) {
-                max_freq = core_freq;
-                big_core_id = corecnt;
-            }
-        }else{
-            break;
-        }
-        corecnt++;
+    char *end = NULL;
+
+    int path_length = snprintf(
+        path_buffer,
+        sizeof(path_buffer),
+        "/sys/devices/system/cpu/cpu%u/cpufreq/cpuinfo_max_freq",
+        cpu_core
+    );
+    if (path_length < 0 || (size_t) path_length >= sizeof(path_buffer)) {
+        return 0;
     }
-    printf("bigcore: big CPU number is %u, frequency %lu Hz\n", big_core_id, max_freq);
+
+    int fd = open(path_buffer, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) {
+        return 0;
+    }
+
+    ssize_t read_count = read(fd, freq_buffer, sizeof(freq_buffer) - 1);
+    close(fd);
+
+    if (read_count <= 0) {
+        return 0;
+    }
+
+    freq_buffer[read_count] = '\0';
+    errno = 0;
+    unsigned long parsed = strtoul(freq_buffer, &end, 10);
+    if (errno != 0 || end == freq_buffer || parsed == 0) {
+        return 0;
+    }
+
+    *frequency = parsed;
+    return 1;
+}
+
+/*
+ * Allow the scheduler to choose between all detected highest-frequency cores.
+ * Pinning to a single "big" core can unnecessarily serialize launcher work.
+ * If the device does not expose per-core cpufreq data, leave affinity unchanged.
+ */
+void bigcore_set_affinity(void) {
+    unsigned long max_frequency = 0;
     cpu_set_t bigcore_affinity_set;
     CPU_ZERO(&bigcore_affinity_set);
-    CPU_SET_S(big_core_id, CPU_SETSIZE, &bigcore_affinity_set);
-    int result = sched_setaffinity(0, CPU_SETSIZE, &bigcore_affinity_set);
-    if(result != 0) {
-        printf("bigcore: setting affinity failed: %s\n", strerror(result));
-    }else{
-        printf("bigcore: forced current thread onto big core\n");
+
+    unsigned int detected_cores = 0;
+    unsigned int selected_cores = 0;
+
+    for (unsigned int cpu = 0; cpu < CPU_SETSIZE; cpu++) {
+        unsigned long frequency = 0;
+        if (!bigcore_read_max_frequency(cpu, &frequency)) {
+            /*
+             * Android CPU IDs are normally contiguous. Once a CPU directory is
+             * absent, later IDs are not probed to avoid needless sysfs calls.
+             */
+            if (cpu > 0) {
+                break;
+            }
+            continue;
+        }
+
+        detected_cores++;
+        if (frequency > max_frequency) {
+            max_frequency = frequency;
+            CPU_ZERO(&bigcore_affinity_set);
+            CPU_SET(cpu, &bigcore_affinity_set);
+            selected_cores = 1;
+        } else if (frequency == max_frequency) {
+            CPU_SET(cpu, &bigcore_affinity_set);
+            selected_cores++;
+        }
     }
+
+    if (detected_cores == 0 || selected_cores == 0) {
+        fprintf(stderr, "bigcore: per-core frequency data unavailable; keeping scheduler affinity\n");
+        return;
+    }
+
+    if (sched_setaffinity(0, sizeof(bigcore_affinity_set), &bigcore_affinity_set) != 0) {
+        fprintf(stderr, "bigcore: setting affinity failed: %s\n", strerror(errno));
+        return;
+    }
+
+    fprintf(
+        stderr,
+        "bigcore: affinity allows %u highest-frequency core(s) (max %lu kHz)\n",
+        selected_cores,
+        max_frequency
+    );
 }
