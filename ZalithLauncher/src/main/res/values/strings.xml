@@ -573,6 +573,7 @@
     <string name="download_ui_sort_by_recently_created">Recently Created</string>
     <string name="download_ui_sort_by_recently_updated">Recently Updated</string>
     <string name="download_info_downloads">Downloads:</string>
+    <string name="download_info_latest_version">Latest version:</string>
     <string name="download_info_author">Author:</string>
     <string name="download_info_date">Creation Date:</string>
     <string name="download_info_modloader">Compatible With:</string>
