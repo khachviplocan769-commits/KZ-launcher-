@@ -1,15 +1,381 @@
 package com.movtery.zalithlauncher.ui.fragment.download.resource
 
-import androidx.fragment.app.Fragment
-import com.movtery.zalithlauncher.feature.download.enums.Platform
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.core.widget.doAfterTextChanged
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.movtery.anim.AnimPlayer
+import com.movtery.anim.animations.Animations
+import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.databinding.FragmentDownloadResourceBinding
+import com.movtery.zalithlauncher.databinding.ItemDownloadInfoBinding
+import com.movtery.zalithlauncher.feature.download.install.InstallHelper
+import com.movtery.zalithlauncher.feature.download.item.VersionItem
+import com.movtery.zalithlauncher.feature.download.enums.VersionType
+import com.movtery.zalithlauncher.feature.download.platform.AbstractPlatformHelper.Companion.getModsPath
+import com.movtery.zalithlauncher.task.Task
+import com.movtery.zalithlauncher.task.TaskExecutors
+import com.movtery.zalithlauncher.ui.fragment.FragmentWithAnim
+import com.movtery.zalithlauncher.utils.file.FileTools
+import net.kdt.pojavlaunch.Tools
+import net.kdt.pojavlaunch.modloaders.modpacks.api.ApiHandler
+import com.kdt.mcgui.ProgressLayout
+import java.io.File
+import java.util.Date
+import java.util.Locale
 
 /**
- * Client projects are distributed as regular Minecraft mods (.jar).
- * Reuse the existing mod version selection and installation pipeline,
- * while defaulting the catalog search to Modrinth's "client" query.
+ * Curated Minecraft client catalogue backed by each project's official GitHub Releases API.
+ * Only real .jar release assets are offered for direct installation. Projects without
+ * GitHub release assets link to their official download page instead of fabricating a file.
  */
-class ClientDownloadFragment(parentFragment: Fragment? = null) : ModDownloadFragment(
-    parentFragment,
-    "client",
-    Platform.MODRINTH
-)
+class ClientDownloadFragment(parentFragment: androidx.fragment.app.Fragment? = null) :
+    FragmentWithAnim(R.layout.fragment_download_resource) {
+
+    private lateinit var binding: FragmentDownloadResourceBinding
+    private val projects = mutableListOf<ClientProject>()
+    private lateinit var adapter: ClientAdapter
+    private var loading = false
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = FragmentDownloadResourceBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        adapter = ClientAdapter()
+        binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        binding.recyclerView.adapter = adapter
+
+        // Client catalogue has its own GitHub release/version flow, not generic mod filters.
+        binding.searchTitle.text = getString(R.string.download_classify_client)
+        binding.installButton.visibility = View.GONE
+        binding.mcVersionLayout.visibility = View.GONE
+        binding.platformLayout.visibility = View.GONE
+        binding.sortLayout.visibility = View.GONE
+        binding.categoryLayout.visibility = View.GONE
+        binding.modloaderLayout.visibility = View.GONE
+        binding.reset.visibility = View.GONE
+        binding.nameEdit.hint = getString(R.string.download_classify_client)
+        binding.searchView.setOnClickListener { filterProjects() }
+        binding.nameEdit.doAfterTextChanged { filterProjects() }
+        binding.nameEdit.setOnEditorActionListener { _, _, _ ->
+            filterProjects()
+            binding.nameEdit.clearFocus()
+            false
+        }
+        binding.returnButton.setOnClickListener {
+            com.movtery.zalithlauncher.utils.ZHTools.onBackPressed(requireActivity())
+        }
+        binding.statusText.text = getString(R.string.generic_loading)
+        binding.statusText.visibility = View.VISIBLE
+        loadCatalog()
+    }
+
+    private fun loadCatalog() {
+        if (loading || projects.isNotEmpty()) return
+        loading = true
+        Task.runTask {
+            val api = ApiHandler("https://api.github.com")
+            CLIENTS.map { definition ->
+                val releases = runCatching {
+                    api.get("repos/${definition.repository}/releases?per_page=10", JsonArray::class.java)
+                        ?.let(::parseReleases).orEmpty()
+                }.getOrElse { emptyList() }
+                definition.toProject(releases)
+            }
+        }.ended(TaskExecutors.getAndroidUI()) { result ->
+            loading = false
+            projects.clear()
+            projects.addAll(result.orEmpty())
+            filterProjects()
+            if (projects.isEmpty()) showStatus(getString(R.string.download_search_no_result))
+        }.onThrowable { error ->
+            loading = false
+            Tools.showErrorRemote(error)
+            TaskExecutors.runInUIThread {
+                showStatus(getString(R.string.download_search_failed))
+            }
+        }.execute()
+    }
+
+    private fun parseReleases(array: JsonArray): List<ClientRelease> {
+        return array.mapNotNull { element ->
+            runCatching {
+                val release = element.asJsonObject
+                val tag = release.get("tag_name")?.asString ?: return@runCatching null
+                val assets = release.getAsJsonArray("assets")?.mapNotNull { assetElement ->
+                    runCatching {
+                        val asset = assetElement.asJsonObject
+                        val name = asset.get("name").asString
+                        val url = asset.get("browser_download_url").asString
+                        if (!name.endsWith(".jar", ignoreCase = true)) return@runCatching null
+                        // FDPClient publishes both the normal client and a separate injector.
+                        if (name.contains("inject", ignoreCase = true)) return@runCatching null
+                        ClientAsset(name, url)
+                    }.getOrNull()
+                }.orEmpty()
+                ClientRelease(tag, assets, release.get("html_url")?.asString)
+            }.getOrNull()
+        }
+    }
+
+    private fun filterProjects() {
+        if (!::adapter.isInitialized) return
+        val query = binding.nameEdit.text?.toString()?.trim().orEmpty()
+        val filtered = projects.filter {
+            query.isBlank() ||
+                it.name.contains(query, true) ||
+                it.repository.contains(query, true) ||
+                it.supportedVersions.contains(query, true) ||
+                it.description.contains(query, true)
+        }
+        adapter.submit(filtered)
+        showStatus(filtered.isEmpty() && !loading)
+    }
+
+    private fun showStatus(message: String? = null) {
+        binding.statusText.text = message.orEmpty()
+        binding.statusText.visibility = if (message.isNullOrBlank()) View.GONE else View.VISIBLE
+        binding.recyclerView.visibility = if (message.isNullOrBlank()) View.VISIBLE else View.GONE
+    }
+
+    private inner class ClientAdapter : RecyclerView.Adapter<ClientViewHolder>() {
+        private val items = mutableListOf<ClientProject>()
+
+        fun submit(newItems: List<ClientProject>) {
+            items.clear()
+            items.addAll(newItems)
+            notifyDataSetChanged()
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ClientViewHolder {
+            return ClientViewHolder(
+                ItemDownloadInfoBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            )
+        }
+
+        override fun onBindViewHolder(holder: ClientViewHolder, position: Int) {
+            holder.bind(items[position])
+        }
+
+        override fun getItemCount(): Int = items.size
+    }
+
+    private inner class ClientViewHolder(
+        private val itemBinding: ItemDownloadInfoBinding
+    ) : RecyclerView.ViewHolder(itemBinding.root) {
+        fun bind(project: ClientProject) {
+            itemBinding.apply {
+                titleTextview.text = project.name
+                descriptionTextview.text = project.description
+                platformTextview.text = "GitHub"
+                platformImageview.visibility = View.GONE
+                thumbnailImageview.setImageResource(R.drawable.ic_profile_mods)
+                categoriesLayout.removeAllViews()
+                listOf(project.loader, project.supportedVersions).forEach { label ->
+                    if (label.isNotBlank()) {
+                        categoriesLayout.addView(
+                            com.movtery.zalithlauncher.feature.download.InfoAdapter
+                                .createCategoryView(itemView.context).apply { text = label }
+                        )
+                    }
+                }
+                tagsLayout.removeAllViews()
+                val latest = project.releases.firstOrNull()?.tag ?: "Manual download"
+                tagsLayout.addView(
+                    com.movtery.zalithlauncher.feature.download.InfoAdapter.getTagTextView(
+                        itemView.context, R.string.download_info_version, latest
+                    )
+                )
+                val assetCount = project.releases.sumOf { it.assets.size }
+                tagsLayout.addView(
+                    com.movtery.zalithlauncher.feature.download.InfoAdapter.getTagTextView(
+                        itemView.context, R.string.download_info_downloads,
+                        if (assetCount > 0) "$assetCount JAR" else "Official site"
+                    )
+                )
+                root.setOnClickListener { showProjectOptions(project) }
+            }
+        }
+    }
+
+    private fun showProjectOptions(project: ClientProject) {
+        val assets = project.releases.flatMap { release ->
+            release.assets.map { asset -> Pair(release, asset) }
+        }
+        if (assets.isEmpty()) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(project.name)
+                .setMessage(
+                    "GitHub repository không có file .jar trong Releases. " +
+                        "Hãy tải bản chính thức từ trang dự án.\n\n" +
+                        "Minecraft: ${project.supportedVersions}\nLoader: ${project.loader}"
+                )
+                .setPositiveButton(R.string.generic_open) { _, _ -> openExternal(project.downloadUrl) }
+                .setNegativeButton(R.string.generic_cancel, null)
+                .show()
+            return
+        }
+
+        val labels = assets.map { (release, asset) ->
+            "${release.tag}  •  ${asset.fileName}${detectMcVersion(asset.fileName)?.let { "  •  MC $it" } ?: ""}"
+        }.toTypedArray()
+        AlertDialog.Builder(requireContext())
+            .setTitle("${project.name} — Releases")
+            .setItems(labels) { _, index ->
+                val (release, asset) = assets[index]
+                installAsset(project, release, asset)
+            }
+            .setNegativeButton(R.string.generic_cancel, null)
+            .show()
+    }
+
+    private fun installAsset(project: ClientProject, release: ClientRelease, asset: ClientAsset) {
+        runCatching {
+            val directory = getModsPath()
+            if (!directory.exists() && !directory.mkdirs()) {
+                throw IllegalStateException("Không thể tạo thư mục mods.")
+            }
+            val safeName = FileTools.ensureValidFilename(asset.fileName)
+            var target = File(directory, safeName)
+            if (target.exists()) {
+                val name = target.nameWithoutExtension + "-${release.tag}" +
+                    (target.extension.takeIf { it.isNotBlank() }?.let { ".$it" } ?: "")
+                target = File(directory, FileTools.ensureValidFilename(name))
+            }
+            val progressKey = target.absolutePath
+            ProgressLayout.setProgress(progressKey, 0, R.string.generic_waiting)
+            val version = VersionItem(
+                project.repository,
+                release.tag,
+                0L,
+                Date(),
+                listOfNotNull(detectMcVersion(asset.fileName)),
+                VersionType.RELEASE,
+                target.name,
+                null,
+                asset.downloadUrl
+            )
+            InstallHelper.downloadFile(version, target, progressKey)
+            Toast.makeText(requireContext(), "Đang tải ${project.name}…", Toast.LENGTH_SHORT).show()
+        }.onFailure { error ->
+            Tools.showErrorRemote(error)
+        }
+    }
+
+    private fun detectMcVersion(fileName: String): String? {
+        val match = Regex("""(?<![0-9])1\\.\\d+(?:\\.\\d+)?(?![0-9])""")
+            .find(fileName) ?: return null
+        return match.value
+    }
+
+    private fun openExternal(url: String) {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }.onFailure { Tools.showErrorRemote(it) }
+    }
+
+    override fun slideIn(animPlayer: AnimPlayer) {
+        animPlayer.apply(AnimPlayer.Entry(binding.operateLayout, Animations.BounceInLeft))
+            .apply(AnimPlayer.Entry(binding.downloadLayout, Animations.BounceInDown))
+    }
+
+    override fun slideOut(animPlayer: AnimPlayer) {
+        animPlayer.apply(AnimPlayer.Entry(binding.operateLayout, Animations.FadeOutRight))
+            .apply(AnimPlayer.Entry(binding.downloadLayout, Animations.FadeOutUp))
+    }
+
+    private data class ClientDefinition(
+        val name: String,
+        val repository: String,
+        val description: String,
+        val loader: String,
+        val supportedVersions: String,
+        val downloadUrl: String,
+        val archived: Boolean = false
+    ) {
+        fun toProject(releases: List<ClientRelease>) = ClientProject(
+            name,
+            repository,
+            description + if (archived) " (Archived project)" else "",
+            loader,
+            supportedVersions,
+            downloadUrl,
+            releases
+        )
+    }
+
+    private data class ClientProject(
+        val name: String,
+        val repository: String,
+        val description: String,
+        val loader: String,
+        val supportedVersions: String,
+        val downloadUrl: String,
+        val releases: List<ClientRelease>
+    )
+
+    private data class ClientRelease(
+        val tag: String,
+        val assets: List<ClientAsset>,
+        val releaseUrl: String?
+    )
+
+    private data class ClientAsset(val fileName: String, val downloadUrl: String)
+
+    companion object {
+        private val CLIENTS = listOf(
+            ClientDefinition(
+                "Meteor Client", "MeteorDevelopment/meteor-client",
+                "Open-source utility client. GitHub Releases hiện không cung cấp JAR.",
+                "Fabric", "Các phiên bản theo trang tải chính thức",
+                "https://meteorclient.com/download"
+            ),
+            ClientDefinition(
+                "LiquidBounce", "CCBlueX/LiquidBounce",
+                "Fabric hacked client. GitHub Releases không đính kèm JAR; dùng trang tải chính thức.",
+                "Fabric", "1.21.11 và 26.x (xem trang tải để chọn đúng build)",
+                "https://liquidbounce.net/download"
+            ),
+            ClientDefinition(
+                "Wurst Client", "Wurst-Imperium/Wurst7",
+                "Wurst 7 — cài như một Fabric mod; GitHub Releases không có JAR.",
+                "Fabric", "Các phiên bản được dự án công bố",
+                "https://www.wurstclient.net/download/"
+            ),
+            ClientDefinition(
+                "FDPClient", "SkidderMC/FDPClient",
+                "Hacked client dựa trên LiquidBounce; bản phát hành chính dành cho Minecraft 1.8.9.",
+                "Forge", "1.8.9",
+                "https://github.com/SkidderMC/FDPClient/releases"
+            ),
+            ClientDefinition(
+                "BleachHack", "BleachDev/BleachHack",
+                "Fabric client. Release 1.2.6 có JAR riêng cho từng phiên bản Minecraft.",
+                "Fabric", "1.17.1, 1.18.2, 1.19.x, 1.20.4 (theo JAR release 1.2.6)",
+                "https://github.com/BleachDev/BleachHack/releases"
+            ),
+            ClientDefinition(
+                "3arthh4ck", "3arthqu4ke/3arthh4ck",
+                "Client legacy; repository đã được lưu trữ, chỉ nên dùng cho phiên bản tương thích cũ.",
+                "Legacy", "Legacy — xem yêu cầu trong repository",
+                "https://github.com/3arthqu4ke/3arthh4ck/releases",
+                archived = true
+            )
+        )
+    }
+}
