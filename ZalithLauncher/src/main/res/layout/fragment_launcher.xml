@@ -75,15 +75,12 @@
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
-                <ImageButton
+                <androidx.compose.ui.platform.ComposeView
                     android:id="@+id/manager_profile_button"
                     android:layout_width="@dimen/_38sdp"
-                    android:layout_height="0dp"
+                    android:layout_height="@dimen/_38sdp"
                     android:layout_marginEnd="@dimen/_8sdp"
                     android:layout_marginBottom="@dimen/_8sdp"
-                    android:background="?android:attr/selectableItemBackgroundBorderless"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_setting"
                     app:layout_constraintBottom_toTopOf="@+id/play_button"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="@id/version" />
