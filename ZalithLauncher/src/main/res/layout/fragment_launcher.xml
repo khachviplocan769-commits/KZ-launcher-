@@ -144,99 +144,14 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/kz_home_header" />
 
-<LinearLayout
+<androidx.compose.ui.platform.ComposeView
                     android:id="@+id/spotify_player_card"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/_12sdp"
-                    android:layout_marginEnd="@dimen/_8sdp"
-                    android:layout_marginTop="@dimen/_4sdp"
-                    android:layout_marginBottom="@dimen/_16sdp"
-                    android:orientation="vertical"
-                    android:padding="@dimen/_12sdp"
-                    android:background="@drawable/background_glass"
                     app:layout_constraintTop_toBottomOf="@id/view_account"
                     app:layout_constraintBottom_toTopOf="@id/home_quick_actions"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="KZ MUSIC  •  SPOTIFY"
-                        android:textStyle="bold"
-                        android:textColor="@color/settings_category"
-                        android:textSize="@dimen/_11ssp" />
-
-                    <ImageView
-                        android:id="@+id/spotify_album_art"
-                        android:layout_width="@dimen/_64sdp"
-                        android:layout_height="@dimen/_64sdp"
-                        android:layout_marginTop="@dimen/_8sdp"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/ic_minecraft"
-                        android:contentDescription="Spotify album artwork" />
-
-                    <TextView
-                        android:id="@+id/spotify_track_title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/_6sdp"
-                        android:text="Spotify chưa phát nhạc"
-                        android:textColor="@color/primary_text"
-                        android:textStyle="bold"
-                        android:maxLines="1"
-                        android:ellipsize="end"
-                        android:textSize="@dimen/_13ssp" />
-
-                    <TextView
-                        android:id="@+id/spotify_track_artist"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Mở Spotify để chọn bài hát"
-                        android:textColor="@color/primary_text"
-                        android:alpha="0.72"
-                        android:maxLines="1"
-                        android:ellipsize="end"
-                        android:textSize="@dimen/_10ssp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/_8sdp"
-                        android:gravity="center"
-                        android:orientation="horizontal">
-
-                        <Button
-                            android:id="@+id/spotify_connect"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:minHeight="@dimen/_32sdp"
-                            android:text="Kết nối" />
-
-                        <Button
-                            android:id="@+id/spotify_previous"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:minHeight="@dimen/_32sdp"
-                            android:text="|◀" />
-
-                        <Button
-                            android:id="@+id/spotify_toggle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:minHeight="@dimen/_32sdp"
-                            android:text="▶" />
-
-                        <Button
-                            android:id="@+id/spotify_next"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:minHeight="@dimen/_32sdp"
-                            android:text="▶|" />
-                    </LinearLayout>
-                </LinearLayout>
+                    app:layout_constraintEnd_toEndOf="parent" />
                 <androidx.compose.ui.platform.ComposeView
                     android:id="@+id/home_quick_actions"
                     android:layout_width="0dp"
