@@ -123,17 +123,43 @@ class ClientDownloadFragment :
                 val assets = release.getAsJsonArray("assets")?.mapNotNull { assetElement ->
                     runCatching {
                         val asset = assetElement.asJsonObject
-                        val name = asset.get("name").asString
-                        val url = asset.get("browser_download_url").asString
-                        if (!name.endsWith(".jar", ignoreCase = true)) return@runCatching null
-                        // FDPClient publishes both the normal client and a separate injector.
-                        if (name.contains("inject", ignoreCase = true)) return@runCatching null
+                        val name = asset.get("name")?.asString ?: return@runCatching null
+                        val url = asset.get("browser_download_url")?.asString ?: return@runCatching null
+                        if (!isInstallableClientJar(name, url)) return@runCatching null
                         ClientAsset(name, url)
                     }.getOrNull()
                 }.orEmpty()
                 ClientRelease(tag, assets, release.get("html_url")?.asString)
             }.getOrNull()
         }
+    }
+
+    /**
+     * Do not offer source archives, development builds or injector sidecars as game clients.
+     * Release metadata is external input, so only accept HTTPS GitHub release asset URLs.
+     */
+    private fun isInstallableClientJar(fileName: String, downloadUrl: String): Boolean {
+        if (!fileName.endsWith(".jar", ignoreCase = true)) return false
+
+        val normalizedName = fileName.lowercase()
+        val excludedSuffixes = listOf(
+            "-sources.jar",
+            "-source.jar",
+            "-javadoc.jar",
+            "-tests.jar",
+            "-test.jar",
+            "-dev.jar"
+        )
+        if (excludedSuffixes.any(normalizedName::endsWith)) return false
+        if (listOf("inject", "installer", "sources", "javadoc").any(normalizedName::contains)) {
+            return false
+        }
+
+        val uri = runCatching { Uri.parse(downloadUrl) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase() ?: return false
+        return uri.scheme.equals("https", ignoreCase = true) &&
+            (host == "github.com" || host == "objects.githubusercontent.com" ||
+                host.endsWith(".githubusercontent.com"))
     }
 
     private fun filterProjects() {
