@@ -250,31 +250,45 @@ class ClientDownloadFragment :
             if (!directory.exists() && !directory.mkdirs()) {
                 throw IllegalStateException("Không thể tạo thư mục mods.")
             }
-            val safeName = FileTools.ensureValidFilename(asset.fileName)
-            var target = File(directory, safeName)
+            val target = File(directory, FileTools.ensureValidFilename(asset.fileName))
             if (target.exists()) {
-                val name = target.nameWithoutExtension + "-${release.tag}" +
-                    (target.extension.takeIf { it.isNotBlank() }?.let { ".$it" } ?: "")
-                target = File(directory, FileTools.ensureValidFilename(name))
+                AlertDialog.Builder(requireContext())
+                    .setTitle("Replace existing client?")
+                    .setMessage("${asset.fileName} đã tồn tại. Ghi đè bằng bản ${release.tag}?")
+                    .setPositiveButton(R.string.generic_open) { _, _ ->
+                        downloadAsset(project, release, asset, target)
+                    }
+                    .setNegativeButton(R.string.generic_cancel, null)
+                    .show()
+            } else {
+                downloadAsset(project, release, asset, target)
             }
-            val progressKey = target.absolutePath
-            ProgressLayout.setProgress(progressKey, 0, R.string.generic_waiting)
-            val version = VersionItem(
-                project.repository,
-                release.tag,
-                0L,
-                Date(),
-                listOfNotNull(detectMcVersion(asset.fileName)),
-                VersionType.RELEASE,
-                target.name,
-                null,
-                asset.downloadUrl
-            )
-            InstallHelper.downloadFile(version, target, progressKey)
-            Toast.makeText(requireContext(), "Đang tải ${project.name}…", Toast.LENGTH_SHORT).show()
         }.onFailure { error ->
             Tools.showErrorRemote(error)
         }
+    }
+
+    private fun downloadAsset(
+        project: ClientProject,
+        release: ClientRelease,
+        asset: ClientAsset,
+        target: File
+    ) {
+        val progressKey = target.absolutePath
+        ProgressLayout.setProgress(progressKey, 0, R.string.generic_waiting)
+        val version = VersionItem(
+            project.repository,
+            release.tag,
+            0L,
+            Date(),
+            listOfNotNull(detectMcVersion(asset.fileName)),
+            VersionType.RELEASE,
+            target.name,
+            null,
+            asset.downloadUrl
+        )
+        InstallHelper.downloadFile(version, target, progressKey)
+        Toast.makeText(requireContext(), "Đang tải ${project.name}…", Toast.LENGTH_SHORT).show()
     }
 
     private fun detectMcVersion(fileName: String): String? {
