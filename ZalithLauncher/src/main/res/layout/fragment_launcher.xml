@@ -55,8 +55,8 @@
 
                     <ImageView
                         android:id="@+id/version_icon"
-                        android:layout_width="@dimen/_36sdp"
-                        android:layout_height="@dimen/_36sdp"
+                        android:layout_width="@dimen/_28sdp"
+                        android:layout_height="@dimen/_28sdp"
                         android:layout_marginStart="@dimen/_12sdp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_minecraft"
