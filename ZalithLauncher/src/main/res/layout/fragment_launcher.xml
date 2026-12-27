@@ -11,64 +11,6 @@
     tools:ignore="ContentDescription">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/launcher_menu"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:visibility="gone"
-        android:background="@color/menu_overlay"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/play_layout"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:gravity="center"
-            android:text="KZ"
-            android:textColor="@color/settings_category"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <View
-            android:layout_width="34dp"
-            android:layout_height="1dp"
-            android:layout_marginTop="44dp"
-            android:background="@color/settings_category"
-            android:alpha="0.35"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:fillViewport="false"
-            android:scrollbars="none"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="52dp"
-                android:orientation="vertical"
-                android:paddingBottom="@dimen/_8sdp">
-
-                
-
-                
-
-                
-
-                
-
-                
-            </LinearLayout>
-        </ScrollView>
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/play_layout"
         android:layout_width="0dp"
         android:layout_height="match_parent"
@@ -104,11 +46,8 @@
                 <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                     android:id="@+id/version"
                     android:layout_width="0dp"
-                    android:layout_height="@dimen/_44sdp"
-                    android:layout_marginHorizontal="@dimen/_8sdp"
+                    android:layout_height="@dimen/_38sdp"
                     android:layout_marginBottom="@dimen/_8sdp"
-                    android:background="@drawable/background_item"
-                    android:paddingVertical="@dimen/_3sdp"
                     app:layout_constraintBottom_toTopOf="@+id/play_button"
                     app:layout_constraintEnd_toStartOf="@+id/manager_profile_button"
                     app:layout_constraintHorizontal_bias="0.0"
@@ -305,7 +244,7 @@
                             android:minHeight="@dimen/_32sdp"
                             android:text="▶|" />
                     </LinearLayout>
-                </Li
+                </LinearLayout>
                 <LinearLayout
                     android:id="@+id/home_quick_actions"
                     android:layout_width="0dp"
@@ -320,151 +259,146 @@
                     app:layout_constraintEnd_toEndOf="parent">
 
                     <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
-                                        android:id="@+id/about_button"
-                                        android:layout_width="0dp"
-                                        android:layout_height="58dp"
-                                        android:layout_marginHorizontal="3dp"
-                                        android:layout_marginBottom="0dp"
-                                        android:background="@drawable/background_item"
-                                        android:padding="3dp"
-                                        app:ripple_for_relative="true"
-                                        android:layout_weight="1">
-                                        <ImageView
-                                            android:id="@+id/about_icon"
-                                            android:layout_width="22dp"
-                                            android:layout_height="22dp"
-                                            android:layout_centerHorizontal="true"
-                                            android:layout_alignParentTop="true"
-                                            android:layout_marginTop="5dp"
-                                            android:src="@drawable/ic_about" />
-                                        <TextView
-                                            android:id="@+id/about_text"
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:layout_alignParentBottom="true"
-                                            android:gravity="center"
-                                            android:maxLines="1"
-                                            android:textSize="7sp"
-                                            android:textColor="@color/primary_text" />
-                                    </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+                        android:id="@+id/about_button"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="3dp"
+                        android:background="@drawable/background_item"
+                        android:padding="3dp"
+                        app:ripple_for_relative="true">
+                        <ImageView
+                            android:id="@+id/about_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_centerHorizontal="true"
+                            android:layout_alignParentTop="true"
+                            android:layout_marginTop="5dp"
+                            android:src="@drawable/ic_about" />
+                        <TextView
+                            android:id="@+id/about_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentBottom="true"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:textSize="7sp"
+                            android:textColor="@color/primary_text" />
+                    </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
                     <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
-                                        android:id="@+id/custom_control_button"
-                                        android:layout_width="0dp"
-                                        android:layout_height="58dp"
-                                        android:layout_marginHorizontal="3dp"
-                                        android:layout_marginBottom="0dp"
-                                        android:background="@drawable/background_item"
-                                        android:padding="3dp"
-                                        app:ripple_for_relative="true"
-                                        android:layout_weight="1">
-                                        <ImageView
-                                            android:id="@+id/custom_control_icon"
-                                            android:layout_width="22dp"
-                                            android:layout_height="22dp"
-                                            android:layout_centerHorizontal="true"
-                                            android:layout_alignParentTop="true"
-                                            android:layout_marginTop="5dp"
-                                            android:src="@drawable/ic_menu_custom_controls" />
-                                        <TextView
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:layout_alignParentBottom="true"
-                                            android:gravity="center"
-                                            android:maxLines="1"
-                                            android:text="Controls"
-                                            android:textSize="7sp"
-                                            android:textColor="@color/primary_text" />
-                                    </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+                        android:id="@+id/custom_control_button"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="3dp"
+                        android:background="@drawable/background_item"
+                        android:padding="3dp"
+                        app:ripple_for_relative="true">
+                        <ImageView
+                            android:id="@+id/custom_control_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_centerHorizontal="true"
+                            android:layout_alignParentTop="true"
+                            android:layout_marginTop="5dp"
+                            android:src="@drawable/ic_menu_custom_controls" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentBottom="true"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Controls"
+                            android:textSize="7sp"
+                            android:textColor="@color/primary_text" />
+                    </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
                     <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
-                                        android:id="@+id/open_main_dir_button"
-                                        android:layout_width="0dp"
-                                        android:layout_height="58dp"
-                                        android:layout_marginHorizontal="3dp"
-                                        android:layout_marginBottom="0dp"
-                                        android:background="@drawable/background_item"
-                                        android:padding="3dp"
-                                        app:ripple_for_relative="true"
-                                        android:layout_weight="1">
-                                        <ImageView
-                                            android:id="@+id/open_main_dir_icon"
-                                            android:layout_width="22dp"
-                                            android:layout_height="22dp"
-                                            android:layout_centerHorizontal="true"
-                                            android:layout_alignParentTop="true"
-                                            android:layout_marginTop="5dp"
-                                            android:src="@drawable/ic_folder" />
-                                        <TextView
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:layout_alignParentBottom="true"
-                                            android:gravity="center"
-                                            android:maxLines="1"
-                                            android:text="Files"
-                                            android:textSize="7sp"
-                                            android:textColor="@color/primary_text" />
-                                    </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+                        android:id="@+id/open_main_dir_button"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="3dp"
+                        android:background="@drawable/background_item"
+                        android:padding="3dp"
+                        app:ripple_for_relative="true">
+                        <ImageView
+                            android:id="@+id/open_main_dir_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_centerHorizontal="true"
+                            android:layout_alignParentTop="true"
+                            android:layout_marginTop="5dp"
+                            android:src="@drawable/ic_folder" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentBottom="true"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Files"
+                            android:textSize="7sp"
+                            android:textColor="@color/primary_text" />
+                    </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
                     <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
-                                        android:id="@+id/install_jar_button"
-                                        android:layout_width="0dp"
-                                        android:layout_height="58dp"
-                                        android:layout_marginHorizontal="3dp"
-                                        android:layout_marginBottom="0dp"
-                                        android:background="@drawable/background_item"
-                                        android:padding="3dp"
-                                        app:ripple_for_relative="true"
-                                        android:layout_weight="1">
-                                        <ImageView
-                                            android:id="@+id/install_jar_icon"
-                                            android:layout_width="22dp"
-                                            android:layout_height="22dp"
-                                            android:layout_centerHorizontal="true"
-                                            android:layout_alignParentTop="true"
-                                            android:layout_marginTop="5dp"
-                                            android:src="@drawable/ic_java" />
-                                        <TextView
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:layout_alignParentBottom="true"
-                                            android:gravity="center"
-                                            android:maxLines="1"
-                                            android:text="Install"
-                                            android:textSize="7sp"
-                                            android:textColor="@color/primary_text" />
-                                    </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+                        android:id="@+id/install_jar_button"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="3dp"
+                        android:background="@drawable/background_item"
+                        android:padding="3dp"
+                        app:ripple_for_relative="true">
+                        <ImageView
+                            android:id="@+id/install_jar_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_centerHorizontal="true"
+                            android:layout_alignParentTop="true"
+                            android:layout_marginTop="5dp"
+                            android:src="@drawable/ic_java" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentBottom="true"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Install"
+                            android:textSize="7sp"
+                            android:textColor="@color/primary_text" />
+                    </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
                     <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
-                                        android:id="@+id/share_logs_button"
-                                        android:layout_width="0dp"
-                                        android:layout_height="58dp"
-                                        android:layout_marginHorizontal="3dp"
-                                        android:layout_marginBottom="0dp"
-                                        android:background="@drawable/background_item"
-                                        android:padding="3dp"
-                                        app:ripple_for_relative="true"
-                                        android:layout_weight="1">
-                                        <ImageView
-                                            android:id="@+id/share_logs_icon"
-                                            android:layout_width="22dp"
-                                            android:layout_height="22dp"
-                                            android:layout_centerHorizontal="true"
-                                            android:layout_alignParentTop="true"
-                                            android:layout_marginTop="5dp"
-                                            android:src="@drawable/ic_share" />
-                                        <TextView
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:layout_alignParentBottom="true"
-                                            android:gravity="center"
-                                            android:maxLines="1"
-                                            android:text="Logs"
-                                            android:textSize="7sp"
-                                            android:textColor="@color/primary_text" />
-                                    </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
+                        android:id="@+id/share_logs_button"
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="3dp"
+                        android:background="@drawable/background_item"
+                        android:padding="3dp"
+                        app:ripple_for_relative="true">
+                        <ImageView
+                            android:id="@+id/share_logs_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_centerHorizontal="true"
+                            android:layout_alignParentTop="true"
+                            android:layout_marginTop="5dp"
+                            android:src="@drawable/ic_share" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentBottom="true"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Logs"
+                            android:textSize="7sp"
+                            android:textColor="@color/primary_text" />
+                    </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
                 </LinearLayout>
-nearLayout>
+
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
