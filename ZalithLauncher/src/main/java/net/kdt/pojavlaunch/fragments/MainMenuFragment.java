@@ -3,6 +3,11 @@ package net.kdt.pojavlaunch.fragments;
 import static com.movtery.zalithlauncher.event.single.RefreshVersionsEvent.MODE.END;
 
 import android.os.Bundle;
+import android.content.Intent;
+import android.provider.Settings;
+import android.media.session.MediaController;
+import android.widget.Button;
+import android.widget.TextView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,6 +24,7 @@ import com.movtery.zalithlauncher.databinding.FragmentLauncherBinding;
 import com.movtery.zalithlauncher.event.single.AccountUpdateEvent;
 import com.movtery.zalithlauncher.event.single.LaunchGameEvent;
 import com.movtery.zalithlauncher.event.single.RefreshVersionsEvent;
+import com.movtery.zalithlauncher.feature.music.SpotifyMediaController;
 import com.movtery.zalithlauncher.feature.version.Version;
 import com.movtery.zalithlauncher.feature.version.utils.VersionIconUtils;
 import com.movtery.zalithlauncher.feature.version.VersionInfo;
@@ -97,10 +103,61 @@ public class MainMenuFragment extends FragmentWithAnim {
 
         binding.playButton.setOnClickListener(v -> EventBus.getDefault().post(new LaunchGameEvent()));
 
+        View spotifyConnect = binding.getRoot().findViewById(R.id.spotify_connect);
+        View spotifyPrevious = binding.getRoot().findViewById(R.id.spotify_previous);
+        View spotifyToggle = binding.getRoot().findViewById(R.id.spotify_toggle);
+        View spotifyNext = binding.getRoot().findViewById(R.id.spotify_next);
+
+        spotifyConnect.setOnClickListener(v -> {
+            if (!SpotifyMediaController.hasNotificationAccess(requireContext())) {
+                startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+            } else {
+                Intent spotify = requireActivity().getPackageManager()
+                        .getLaunchIntentForPackage("com.spotify.music");
+                if (spotify != null) startActivity(spotify);
+                refreshSpotifyPlayer();
+            }
+        });
+        spotifyPrevious.setOnClickListener(v -> {
+            SpotifyMediaController.previous(SpotifyMediaController.getController(requireContext()));
+            refreshSpotifyPlayer();
+        });
+        spotifyToggle.setOnClickListener(v -> {
+            SpotifyMediaController.toggle(SpotifyMediaController.getController(requireContext()));
+            refreshSpotifyPlayer();
+        });
+        spotifyNext.setOnClickListener(v -> {
+            SpotifyMediaController.next(SpotifyMediaController.getController(requireContext()));
+            refreshSpotifyPlayer();
+        });
+        refreshSpotifyPlayer();
+
         binding.versionName.setSelected(true);
         binding.versionInfo.setSelected(true);
 
         refreshCurrentVersion();
+    }
+
+    private void refreshSpotifyPlayer() {
+        if (binding == null || getContext() == null) return;
+        View root = binding.getRoot();
+        TextView title = root.findViewById(R.id.spotify_track_title);
+        TextView artist = root.findViewById(R.id.spotify_track_artist);
+        Button connect = root.findViewById(R.id.spotify_connect);
+        Button toggle = root.findViewById(R.id.spotify_toggle);
+
+        boolean hasAccess = SpotifyMediaController.hasNotificationAccess(requireContext());
+        MediaController controller = SpotifyMediaController.getController(requireContext());
+        title.setText(SpotifyMediaController.getTitle(controller));
+        artist.setText(SpotifyMediaController.getArtist(controller));
+        connect.setText(hasAccess ? "Mở Spotify" : "Cấp quyền");
+        toggle.setText(SpotifyMediaController.isPlaying(controller) ? "Ⅱ" : "▶");
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshSpotifyPlayer();
     }
 
     private void refreshCurrentVersion() {
