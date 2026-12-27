@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <sched.h>
 #include <string.h>
+#include <ctype.h>
 
 #define FREQ_MAX 64
 
@@ -48,6 +49,8 @@ static int bigcore_read_max_frequency(unsigned int cpu_core, unsigned long *freq
     if (errno != 0 || end == freq_buffer || parsed == 0) {
         return 0;
     }
+    while (*end != '\\0' && isspace((unsigned char) *end)) end++;
+    if (*end != '\\0') return 0;
 
     *frequency = parsed;
     return 1;
@@ -65,17 +68,14 @@ void bigcore_set_affinity(void) {
 
     unsigned int detected_cores = 0;
     unsigned int selected_cores = 0;
+    long configured_cores = sysconf(_SC_NPROCESSORS_CONF);
+    if (configured_cores <= 0) configured_cores = CPU_SETSIZE;
+    if (configured_cores > CPU_SETSIZE) configured_cores = CPU_SETSIZE;
 
-    for (unsigned int cpu = 0; cpu < CPU_SETSIZE; cpu++) {
+    for (unsigned int cpu = 0; cpu < (unsigned int) configured_cores; cpu++) {
         unsigned long frequency = 0;
         if (!bigcore_read_max_frequency(cpu, &frequency)) {
-            /*
-             * Android CPU IDs are normally contiguous. Once a CPU directory is
-             * absent, later IDs are not probed to avoid needless sysfs calls.
-             */
-            if (cpu > 0) {
-                break;
-            }
+            /* CPU IDs can be sparse/offline; continue checking configured IDs. */
             continue;
         }
 
