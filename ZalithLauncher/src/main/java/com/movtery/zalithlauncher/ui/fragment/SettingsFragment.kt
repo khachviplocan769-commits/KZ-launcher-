@@ -172,7 +172,7 @@ private fun SettingsComposeContent(
 }
 
 private class SettingsViewPagerAdapter(
-    fragment: FragmentWithAnim
+    private val fragment: FragmentWithAnim
 ) : FragmentStateAdapter(fragment.requireActivity()) {
     override fun getItemCount(): Int = 5
 
