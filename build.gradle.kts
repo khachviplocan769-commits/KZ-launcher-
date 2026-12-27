@@ -2,6 +2,7 @@ buildscript {
     repositories {
         google()
         mavenCentral()
+        maven("https://jitpack.io")
     }
     dependencies {
         classpath("com.github.megatronking.stringfog:gradle-plugin:5.2.0")
