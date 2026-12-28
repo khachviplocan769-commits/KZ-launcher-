@@ -347,7 +347,7 @@ private class SettingsViewPagerAdapter(
 }
 
 
-private class KzStudioSettingsFragment : Fragment() {
+class KzStudioSettingsFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
