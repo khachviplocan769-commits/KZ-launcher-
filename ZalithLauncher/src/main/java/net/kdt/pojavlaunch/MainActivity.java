@@ -489,10 +489,42 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         return button;
     }
 
+    private static final String KZ_ASSISTANT_PREFS = "kz_game_assistant";
+    private static final String KZ_ASSISTANT_X = "panel_x";
+    private static final String KZ_ASSISTANT_Y = "panel_y";
+
+    private void removeKzGameAssistant() {
+        if (mKzAssistantPanel != null) {
+            android.view.ViewParent parent = mKzAssistantPanel.getParent();
+            if (parent instanceof android.view.ViewGroup) {
+                ((android.view.ViewGroup) parent).removeView(mKzAssistantPanel);
+            }
+            mKzAssistantPanel = null;
+            mKzAssistantActions = null;
+            mKzAssistantHeader = null;
+        }
+    }
+
+    private void saveKzAssistantPosition(android.widget.FrameLayout.LayoutParams params) {
+        getSharedPreferences(KZ_ASSISTANT_PREFS, MODE_PRIVATE).edit()
+                .putInt(KZ_ASSISTANT_X, params.leftMargin)
+                .putInt(KZ_ASSISTANT_Y, params.topMargin)
+                .apply();
+    }
+
+    private void clampKzAssistantPosition(android.widget.LinearLayout panel,
+                                          android.widget.FrameLayout host,
+                                          android.widget.FrameLayout.LayoutParams params) {
+        int maxX = Math.max(0, host.getWidth() - panel.getWidth());
+        int maxY = Math.max(0, host.getHeight() - panel.getHeight());
+        params.leftMargin = Math.max(0, Math.min(maxX, params.leftMargin));
+        params.topMargin = Math.max(0, Math.min(maxY, params.topMargin));
+        panel.setLayoutParams(params);
+    }
+
     private void toggleKzGameAssistant() {
         if (mKzAssistantPanel != null) {
-            ((android.view.ViewGroup) mKzAssistantPanel.getParent()).removeView(mKzAssistantPanel);
-            mKzAssistantPanel = null;
+            removeKzGameAssistant();
             return;
         }
 
@@ -527,12 +559,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         close.setTextSize(22);
         close.setGravity(android.view.Gravity.CENTER);
         header.addView(close, new android.widget.LinearLayout.LayoutParams(kzDp(32), kzDp(34)));
-        close.setOnClickListener(v -> {
-            if (mKzAssistantPanel != null) {
-                host.removeView(mKzAssistantPanel);
-                mKzAssistantPanel = null;
-            }
-        });
+        close.setOnClickListener(v -> removeKzGameAssistant());
         panel.addView(header);
 
         mKzAssistantActions = new android.widget.LinearLayout(this);
@@ -546,11 +573,33 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(
                 kzDp(210), android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
                 android.view.Gravity.TOP | android.view.Gravity.START);
-        params.leftMargin = kzDp(12);
-        params.topMargin = kzDp(90);
+        android.content.SharedPreferences assistantPrefs =
+                getSharedPreferences(KZ_ASSISTANT_PREFS, MODE_PRIVATE);
+        params.leftMargin = assistantPrefs.getInt(KZ_ASSISTANT_X, kzDp(12));
+        params.topMargin = assistantPrefs.getInt(KZ_ASSISTANT_Y, kzDp(90));
         host.addView(panel, params);
         mKzAssistantPanel = panel;
         mKzAssistantCollapsed = false;
+        panel.addOnLayoutChangeListener((view, left, top, right, bottom,
+                                         oldLeft, oldTop, oldRight, oldBottom) -> {
+            android.widget.FrameLayout.LayoutParams current =
+                    (android.widget.FrameLayout.LayoutParams) panel.getLayoutParams();
+            int maxX = Math.max(0, host.getWidth() - panel.getWidth());
+            int maxY = Math.max(0, host.getHeight() - panel.getHeight());
+            int safeX = Math.max(0, Math.min(maxX, current.leftMargin));
+            int safeY = Math.max(0, Math.min(maxY, current.topMargin));
+            if (safeX != current.leftMargin || safeY != current.topMargin) {
+                current.leftMargin = safeX;
+                current.topMargin = safeY;
+                panel.setLayoutParams(current);
+            }
+        });
+        panel.post(() -> {
+            if (mKzAssistantPanel != panel) return;
+            android.widget.FrameLayout.LayoutParams current =
+                    (android.widget.FrameLayout.LayoutParams) panel.getLayoutParams();
+            clampKzAssistantPosition(panel, host, current);
+        });
 
         final float[] down = new float[2];
         final int[] origin = new int[2];
@@ -582,6 +631,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     if (!dragged[0]) {
                         mKzAssistantCollapsed = !mKzAssistantCollapsed;
                         mKzAssistantActions.setVisibility(mKzAssistantCollapsed ? android.view.View.GONE : android.view.View.VISIBLE);
+                    } else {
+                        saveKzAssistantPosition((android.widget.FrameLayout.LayoutParams) panel.getLayoutParams());
                     }
                     return true;
                 case android.view.MotionEvent.ACTION_CANCEL:
