@@ -59,6 +59,7 @@ object BackgroundManager {
         backgroundView: ImageView,
         callback: CallbackDrawableImageViewTarget.Callback? = null
     ) {
+        Glide.with(context).clear(backgroundView)
         backgroundView.setImageDrawable(
             ContextCompat.getDrawable(context, R.color.background_app)
         )
@@ -68,8 +69,11 @@ object BackgroundManager {
             return
         }
 
-        Glide.with(context).load(backgroundImage)
-            .override(backgroundView.width, backgroundView.height)
+        // Do not override with ImageView.width/height here: refreshBackground() can run
+        // before the first layout pass, when both values are still zero. Let Glide wait
+        // for the measured target size so the selected image is rendered reliably.
+        Glide.with(context)
+            .load(backgroundImage)
             .centerCrop()
             .into(CallbackDrawableImageViewTarget(backgroundView, callback))
     }
