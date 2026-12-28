@@ -115,8 +115,17 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private ViewGameMenuBinding mGameMenuBinding;
     private android.widget.LinearLayout mKzAssistantActions;
     private android.widget.TextView mKzAssistantHeader;
+    private android.widget.TextView mKzAssistantRecorderStatus;
     private android.view.View mKzAssistantPanel;
     private boolean mKzAssistantCollapsed = false;
+    private final android.os.Handler mKzAssistantHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable mKzAssistantStatusTask = new Runnable() {
+        @Override public void run() {
+            if (mKzAssistantPanel == null) return;
+            updateKzAssistantRecorderStatus();
+            mKzAssistantHandler.postDelayed(this, 1000);
+        }
+    };
 
     private ViewControlMenuBinding mControlSettingsBinding;
     private MenuSettingsInitListener mMenuSettingsInitListener;
@@ -499,9 +508,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             if (parent instanceof android.view.ViewGroup) {
                 ((android.view.ViewGroup) parent).removeView(mKzAssistantPanel);
             }
+            mKzAssistantHandler.removeCallbacks(mKzAssistantStatusTask);
             mKzAssistantPanel = null;
             mKzAssistantActions = null;
             mKzAssistantHeader = null;
+            mKzAssistantRecorderStatus = null;
         }
     }
 
@@ -564,8 +575,16 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         mKzAssistantActions = new android.widget.LinearLayout(this);
         mKzAssistantActions.setOrientation(android.widget.LinearLayout.VERTICAL);
+        mKzAssistantRecorderStatus = new android.widget.TextView(this);
+        mKzAssistantRecorderStatus.setTextColor(android.graphics.Color.rgb(205, 190, 230));
+        mKzAssistantRecorderStatus.setTextSize(11);
+        mKzAssistantRecorderStatus.setPadding(kzDp(10), kzDp(7), kzDp(8), kzDp(3));
+        mKzAssistantActions.addView(mKzAssistantRecorderStatus);
         mKzAssistantActions.addView(createKzAssistantAction("▣  Chụp ảnh màn hình", this::captureInGameScreenshot));
-        mKzAssistantActions.addView(createKzAssistantAction("●  Quay / dừng video", this::toggleInGameRecorder));
+        mKzAssistantActions.addView(createKzAssistantAction("●  Quay / dừng video", () -> {
+            toggleInGameRecorder();
+            updateKzAssistantRecorderStatus();
+        }));
         mKzAssistantActions.addView(createKzAssistantAction("▤  Thông tin hiệu năng", this::showKzPerformanceInfo));
         mKzAssistantActions.addView(createKzAssistantAction("▶  Thư viện ảnh & video", this::openKzMediaLibrary));
         panel.addView(mKzAssistantActions);
@@ -580,6 +599,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         host.addView(panel, params);
         mKzAssistantPanel = panel;
         mKzAssistantCollapsed = false;
+        updateKzAssistantRecorderStatus();
+        mKzAssistantHandler.removeCallbacks(mKzAssistantStatusTask);
+        mKzAssistantHandler.post(mKzAssistantStatusTask);
         panel.addOnLayoutChangeListener((view, left, top, right, bottom,
                                          oldLeft, oldTop, oldRight, oldBottom) -> {
             android.widget.FrameLayout.LayoutParams current =
@@ -640,6 +662,23 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             }
             return false;
         });
+    }
+
+    private void updateKzAssistantRecorderStatus() {
+        if (mKzAssistantRecorderStatus == null) return;
+        android.content.SharedPreferences prefs =
+                getSharedPreferences(KzScreenRecorderService.PREFS, MODE_PRIVATE);
+        boolean recording = prefs.getBoolean(KzScreenRecorderService.KEY_RECORDING, false);
+        long startedAt = prefs.getLong(KzScreenRecorderService.KEY_STARTED_AT, 0L);
+        if (recording && startedAt > 0L) {
+            long seconds = Math.max(0L, (System.currentTimeMillis() - startedAt) / 1000L);
+            mKzAssistantRecorderStatus.setText(String.format(java.util.Locale.getDefault(),
+                    "● ĐANG QUAY  •  %02d:%02d", seconds / 60L, seconds % 60L));
+            mKzAssistantRecorderStatus.setTextColor(android.graphics.Color.rgb(255, 115, 135));
+        } else {
+            mKzAssistantRecorderStatus.setText("○ TRÌNH QUAY ĐANG TẮT");
+            mKzAssistantRecorderStatus.setTextColor(android.graphics.Color.rgb(205, 190, 230));
+        }
     }
 
     private void showKzPerformanceInfo() {
