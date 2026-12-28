@@ -49,6 +49,9 @@ import com.movtery.zalithlauncher.feature.accounts.AccountsManager;
 import com.movtery.zalithlauncher.feature.accounts.LocalAccountUtils;
 import com.movtery.zalithlauncher.feature.background.BackgroundManager;
 import com.movtery.zalithlauncher.feature.background.BackgroundType;
+import com.movtery.zalithlauncher.feature.KzMusic;
+import com.movtery.zalithlauncher.ui.view.KzTheme;
+import android.widget.PopupMenu;
 import com.movtery.zalithlauncher.feature.download.item.ModLoaderWrapper;
 import com.movtery.zalithlauncher.feature.log.Logging;
 import com.movtery.zalithlauncher.feature.mod.modpack.install.InstallExtra;
@@ -117,6 +120,13 @@ public class LauncherActivity extends BaseActivity {
                 if (uris != null) {
                     Tools.launchModInstaller(this, uris.get(0));
                 }
+            });
+
+    private final ActivityResultLauncher<String[]> mPickMusicLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null) return;
+                getContentResolver().takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                KzMusic.setSong(this, uri);
             });
 
     private ActivityLauncherBinding binding;
@@ -429,6 +439,29 @@ public class LauncherActivity extends BaseActivity {
             ViewAnimUtils.setViewAnim(binding.homeButton, Animations.Pulse);
             Tools.backToMainMenu(this);
         });
+        binding.themeButton.setOnClickListener(v -> {
+            PopupMenu menu = new PopupMenu(this, v);
+            for (KzTheme theme : KzTheme.values()) menu.getMenu().add(0, theme.ordinal(), theme.ordinal(), theme.getTitle());
+            menu.setOnMenuItemClickListener(item -> {
+                KzTheme theme = KzTheme.values()[item.getItemId()];
+                KzTheme.save(this, theme);
+                binding.noelBackground.setTheme(theme);
+                refreshBackground();
+                return true;
+            });
+            menu.show();
+        });
+        binding.musicButton.setOnClickListener(v -> {
+            PopupMenu menu = new PopupMenu(this, v);
+            menu.getMenu().add(0, 0, 0, R.string.kz_music_choose);
+            if (KzMusic.hasSong(this)) menu.getMenu().add(0, 1, 1, R.string.kz_music_off);
+            menu.setOnMenuItemClickListener(item -> {
+                if (item.getItemId() == 0) mPickMusicLauncher.launch(new String[]{"audio/*"});
+                else KzMusic.setSong(this, null);
+                return true;
+            });
+            menu.show();
+        });
         binding.downloadButton.setOnClickListener(v -> {
             Fragment fragment = getSupportFragmentManager().findFragmentById(binding.containerFragment.getId());
             if (fragment != null && !(fragment instanceof DownloadFragment || fragment instanceof DownloadModFragment)) {
@@ -505,10 +538,18 @@ public class LauncherActivity extends BaseActivity {
     protected void onStart() {
         super.onStart();
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentCallbackListener, true);
+        KzMusic.play(this);
+    }
+
+    @Override
+    protected void onStop() {
+        KzMusic.pause();
+        super.onStop();
     }
 
     @Override
     protected void onDestroy() {
+        KzMusic.release();
         super.onDestroy();
         binding.progressLayout.cleanUpObservers();
         ProgressKeeper.removeTaskCountListener(binding.progressLayout);
@@ -596,7 +637,8 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void refreshTopBarColor(boolean loadFromBackground) {
-        int backgroundMenuTop = ContextCompat.getColor(this, R.color.background_menu_top);
+        int backgroundMenuTop = KzTheme.current(this).getTopBar();
+        binding.noelBackground.setDrawScenery(!loadFromBackground);
 
         if (loadFromBackground) {
             Bitmap bitmap = ImageUtils.getBitmapFromImageView(binding.backgroundView);

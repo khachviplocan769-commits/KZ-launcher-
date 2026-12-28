@@ -2,25 +2,25 @@
 <resources>
     <color name="black_or_white">#F8F3FF</color>
     <!-- KZ identity: deep black surfaces with restrained neon-violet accents -->
-    <color name="background_app">#090711</color>
+    <color name="background_app">#160827</color>
     <color name="background_app_error">#24101D</color>
     <color name="background_overlay">#241A35</color>
-    <color name="background_status_bar">#080610</color>
-    <color name="background_menu_top">#170D25</color>
+    <color name="background_status_bar">#12061F</color>
+    <color name="background_menu_top">#2A1048</color>
     <color name="background_menu_top_error">#8B263D</color>
-    <color name="background_menu_element">#60329A</color>
+    <color name="background_menu_element">#7B3FC4</color>
     <color name="background_ripple_effect">#B58AFF</color>
 
     <color name="button_background">#AA6335A0</color>
     <color name="button_background_selected">#CC9B62F2</color>
-    <color name="dialog_background">#F21A1228</color>
+    <color name="dialog_background">#F22C1650</color>
 
     <color name="menu_bar">#241235</color>
     <color name="menu_bar_text">#F8F3FF</color>
-    <color name="menu_overlay">#CC0C0814</color>
+    <color name="menu_overlay">#B32A1048</color>
     <color name="menu_progress">#B276FF</color>
 
-    <color name="background_item">#663D285B</color>
+    <color name="background_item">#663B1D66</color>
     <color name="background_item_selected">#CC7546B8</color>
     <color name="background_item_disabled">#44302440</color>
     <color name="background_sponsor_intermediate">#CC382657</color>
@@ -32,14 +32,14 @@
     <color name="mod_category_fill">#804A2F68</color>
     <color name="text_background_fill">#B31E1530</color>
 
-    <color name="settings_category">#C58AF0</color>
+    <color name="settings_category">#FFD166</color>
     <color name="favorite_color">#D28AFF</color>
     <color name="icon_color">#F5EFFF</color>
     <color name="primary_text">#F7F1FC</color>
 
-    <color name="glass_surface_top">#C9271B3B</color>
-    <color name="glass_surface_bottom">#B20D0A18</color>
-    <color name="glass_border">#88D9B8FF</color>
+    <color name="glass_surface_top">#B33B1D66</color>
+    <color name="glass_surface_bottom">#A61E0B36</color>
+    <color name="glass_border">#99E9D5FF</color>
     <color name="glass_highlight">#77FFFFFF</color>
     <color name="glass_selected_top">#D18B5ED1</color>
     <color name="glass_selected_bottom">#B65D3596</color>

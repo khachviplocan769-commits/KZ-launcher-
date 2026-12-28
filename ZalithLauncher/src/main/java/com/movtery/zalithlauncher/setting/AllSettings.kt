@@ -190,6 +190,9 @@ class AllSettings {
         val dumpShaders = BooleanSettingUnit("dump_shaders", false)
 
         @JvmStatic
+        val fpsBoost = BooleanSettingUnit("kz_fps_boost", false)
+
+        @JvmStatic
         val bigCoreAffinity = BooleanSettingUnit("bigCoreAffinity", false)
 
         @JvmStatic

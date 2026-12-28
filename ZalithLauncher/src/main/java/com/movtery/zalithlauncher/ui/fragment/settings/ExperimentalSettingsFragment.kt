@@ -37,6 +37,13 @@ class ExperimentalSettingsFragment :
 
         SwitchSettingsWrapper(
             context,
+            AllSettings.fpsBoost,
+            binding.fpsBoostLayout,
+            binding.fpsBoost
+        )
+
+        SwitchSettingsWrapper(
+            context,
             AllSettings.bigCoreAffinity,
             binding.bigCoreAffinityLayout,
             binding.bigCoreAffinity
