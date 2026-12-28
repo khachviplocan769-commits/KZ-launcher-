@@ -425,6 +425,10 @@ public class LauncherActivity extends BaseActivity {
             ViewAnimUtils.setViewAnim(binding.settingButton, Animations.Pulse);
             binding.settingButtonLabel.setText(type == ButtonType.SETTINGS ? "SETTINGS" : "HOME");
         });
+        binding.homeButton.setOnClickListener(v -> {
+            ViewAnimUtils.setViewAnim(binding.homeButton, Animations.Pulse);
+            Tools.backToMainMenu(this);
+        });
         binding.downloadButton.setOnClickListener(v -> {
             Fragment fragment = getSupportFragmentManager().findFragmentById(binding.containerFragment.getId());
             if (fragment != null && !(fragment instanceof DownloadFragment || fragment instanceof DownloadModFragment)) {
