@@ -102,8 +102,14 @@ class KzScreenRecorderService : Service() {
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION")
         (getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
-        val width = (metrics.widthPixels / 2) * 2
-        val height = (metrics.heightPixels / 2) * 2
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        val quality = prefs.getString(KEY_QUALITY, "1080p") ?: "1080p"
+        val maxDimension = if (quality == "720p") 720 else 1080
+        val scale = minOf(1f, maxDimension.toFloat() / maxOf(metrics.widthPixels, metrics.heightPixels))
+        val width = ((metrics.widthPixels * scale).toInt() / 2) * 2
+        val height = ((metrics.heightPixels * scale).toInt() / 2) * 2
+        val fps = prefs.getInt(KEY_FPS, 30).coerceIn(24, 60)
+        val bitrate = if (quality == "720p") 4_000_000 else 8_000_000
         val outputDir = File(getExternalFilesDir(Environment.DIRECTORY_MOVIES), "KZLauncher").apply { mkdirs() }
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val output = File(outputDir, "KZ_$stamp.mp4")
@@ -116,8 +122,8 @@ class KzScreenRecorderService : Service() {
             setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             setVideoEncoder(MediaRecorder.VideoEncoder.H264)
             setVideoSize(width, height)
-            setVideoFrameRate(30)
-            setVideoEncodingBitRate(6_000_000)
+            setVideoFrameRate(fps)
+            setVideoEncodingBitRate(bitrate)
             setOutputFile(output.absolutePath)
             prepare()
         }
@@ -252,6 +258,8 @@ class KzScreenRecorderService : Service() {
         const val KEY_STARTED_AT = "started_at"
         const val KEY_LAST_FILE = "last_file"
         const val KEY_FLOATING_ENABLED = "floating_enabled"
+        const val KEY_QUALITY = "record_quality"
+        const val KEY_FPS = "record_fps"
         private const val CHANNEL_ID = "kz_screen_recording"
         private const val NOTIFICATION_ID = 7301
     }
