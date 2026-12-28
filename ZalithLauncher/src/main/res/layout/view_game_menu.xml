@@ -9,17 +9,48 @@
     android:padding="@dimen/_8sdp"
     tools:ignore="UseSwitchCompatOrMaterialXml">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        style="@style/TextAppearance.Material3.TitleMedium"
-        android:gravity="center_horizontal"
-        android:text="@string/setting_category_game_menu"/>
+        android:orientation="vertical"
+        android:padding="@dimen/_12sdp"
+        android:background="@drawable/bg_kz_game_header">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="✦  KZ GAME CENTER"
+            android:textColor="#FFFFFFFF"
+            android:textStyle="bold"
+            android:textSize="@dimen/_16ssp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_3sdp"
+            android:text="Không gian điều khiển khi đang chơi"
+            android:textColor="#FFD9CCFF"
+            android:textSize="@dimen/_10ssp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:paddingHorizontal="@dimen/_8sdp"
+            android:paddingVertical="@dimen/_3sdp"
+            android:text="KZ LAUNCHER  •  IN-GAME"
+            android:textColor="#FFFFFFFF"
+            android:textStyle="bold"
+            android:textSize="@dimen/_8ssp"
+            android:background="#553FFFFFF" />
+    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_8sdp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:layout_marginTop="@dimen/_10sdp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -30,7 +61,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_4sdp"
-                android:text="SPOTIFY  /  MUSIC"
+                android:text="♫  SPOTIFY &amp; MUSIC"
                 android:textStyle="bold"
                 android:textColor="@color/settings_category"
                 android:textSize="@dimen/_11ssp" />
@@ -132,7 +163,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_12sdp"
-                android:text="KZ GAMING TOOLS"
+                android:text="✦  KZ GAMING TOOLS"
                 android:textStyle="bold"
                 android:textColor="@color/settings_category"
                 android:textSize="@dimen/_11ssp" />
