@@ -55,11 +55,18 @@ android {
 
     signingConfigs {
         create("releaseBuild") {
-            val pwd = System.getenv("MOVTERY_KEYSTORE_PASSWORD")
-            storeFile = file("movtery-key.jks")
-            storePassword = pwd
-            keyAlias = "mtp"
-            keyPassword = pwd
+            // KZ Launcher signing identity is supplied by GitHub Actions secrets.
+            // Keep the legacy keystore as a local fallback for maintainers only.
+            val storePath = System.getenv("KZ_KEYSTORE_PATH")
+            val storePwd = System.getenv("KZ_KEYSTORE_PASSWORD")
+                ?: System.getenv("MOVTERY_KEYSTORE_PASSWORD")
+            val alias = System.getenv("KZ_KEY_ALIAS") ?: "kzlauncher"
+            val keyPwd = System.getenv("KZ_KEY_PASSWORD") ?: storePwd
+
+            storeFile = if (!storePath.isNullOrBlank()) file(storePath) else file("movtery-key.jks")
+            storePassword = storePwd
+            keyAlias = alias
+            keyPassword = keyPwd
         }
         create("customDebug") {
             storeFile = file("debug.keystore")
