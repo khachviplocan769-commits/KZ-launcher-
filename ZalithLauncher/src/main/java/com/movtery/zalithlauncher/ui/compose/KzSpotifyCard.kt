@@ -95,14 +95,18 @@ private fun SpotifyCardContent(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 2.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = Color(0xCC171321)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        shape = RoundedCornerShape(18.dp),
+        color = Color(0x771D1830)
     ) {
         Column(
             modifier = Modifier
-                .border(1.dp, Color(0x445A4778), RoundedCornerShape(12.dp))
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .background(
+                    Brush.verticalGradient(listOf(Color(0x665F4D80), Color(0x221B1729), Color(0x443D3157))),
+                    RoundedCornerShape(18.dp)
+                )
+                .border(1.dp, Color(0x77FFFFFF), RoundedCornerShape(18.dp))
+                .padding(horizontal = 10.dp, vertical = 9.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Row(
