@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -165,16 +166,16 @@ private fun QuickAction(
         modifier = modifier
             .onSizeChanged { onItemSize(it.width) }
             .background(
-                if (isDragging) Color(0x664B3470) else Color(0x221B1728),
-                RoundedCornerShape(8.dp)
+                if (isDragging) Brush.verticalGradient(listOf(Color(0xAA9A72D7), Color(0x66513B79))) else Brush.verticalGradient(listOf(Color(0x665D4B7A), Color(0x221D192C), Color(0x443E3455))),
+                RoundedCornerShape(14.dp)
             )
             .border(
                 0.7.dp,
-                if (isDragging) Color(0xFFB58CFF) else Color(0x227C6B99),
-                RoundedCornerShape(8.dp)
+                if (isDragging) Color(0xFFFFFFFF) else Color(0x66FFFFFF),
+                RoundedCornerShape(14.dp)
             )
             .combinedClickable(onClick = item.onClick, onLongClick = item.onLongClick)
-            .padding(horizontal = 1.dp, vertical = 2.dp),
+            .padding(horizontal = 2.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
