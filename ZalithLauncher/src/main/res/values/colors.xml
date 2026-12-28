@@ -1,54 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black_or_white">#171020</color>
-
-    <!-- KZ Launcher: clean lavender surfaces with a rich purple navigation accent -->
-    <color name="background_app">#F3EFF8</color>
-    <color name="background_app_error">#F5E7EB</color>
-    <color name="background_overlay">#DED5E9</color>
-    <color name="background_status_bar">#E8E0F1</color>
-    <color name="background_menu_top">#542080</color>
+    <color name="black_or_white">#F8F3FF</color>
+    <!-- KZ identity: deep black surfaces with restrained neon-violet accents -->
+    <color name="background_app">#090711</color>
+    <color name="background_app_error">#24101D</color>
+    <color name="background_overlay">#241A35</color>
+    <color name="background_status_bar">#080610</color>
+    <color name="background_menu_top">#170D25</color>
     <color name="background_menu_top_error">#8B263D</color>
-    <color name="background_menu_element">#7540A5</color>
-    <color name="background_ripple_effect">#B9A5D0</color>
+    <color name="background_menu_element">#60329A</color>
+    <color name="background_ripple_effect">#B58AFF</color>
 
-    <color name="button_background">#CC8154B8</color>
-    <color name="button_background_selected">#E69B70D2</color>
-    <color name="dialog_background">#E6F8F4FC</color>
+    <color name="button_background">#AA6335A0</color>
+    <color name="button_background_selected">#CC9B62F2</color>
+    <color name="dialog_background">#F21A1228</color>
 
-    <color name="menu_bar">#542080</color>
-    <color name="menu_bar_text">#FFFFFF</color>
-    <color name="menu_overlay">#99EDE5F5</color>
-    <color name="menu_progress">#8A4DB8</color>
+    <color name="menu_bar">#241235</color>
+    <color name="menu_bar_text">#F8F3FF</color>
+    <color name="menu_overlay">#CC0C0814</color>
+    <color name="menu_progress">#B276FF</color>
 
-    <color name="background_item">#99FFFFFF</color>
-    <color name="background_item_selected">#CCBFA2E6</color>
-    <color name="background_item_disabled">#66DCD3E6</color>
-    <color name="background_sponsor_intermediate">#CCF4D8FF</color>
-    <color name="background_sponsor_advanced">#CCF2C8E8</color>
+    <color name="background_item">#663D285B</color>
+    <color name="background_item_selected">#CC7546B8</color>
+    <color name="background_item_disabled">#44302440</color>
+    <color name="background_sponsor_intermediate">#CC382657</color>
+    <color name="background_sponsor_advanced">#CC49204E</color>
 
-    <color name="edit_box_fill">#99E7DDF0</color>
-    <color name="edit_box_fill_selected">#CCCFB9E5</color>
+    <color name="edit_box_fill">#88442D61</color>
+    <color name="edit_box_fill_selected">#AA67438F</color>
 
-    <color name="mod_category_fill">#80B99BCF</color>
-    <color name="text_background_fill">#B3E8DFF0</color>
+    <color name="mod_category_fill">#804A2F68</color>
+    <color name="text_background_fill">#B31E1530</color>
 
-    <color name="settings_category">#7540A5</color>
+    <color name="settings_category">#C58AF0</color>
+    <color name="favorite_color">#D28AFF</color>
+    <color name="icon_color">#F5EFFF</color>
+    <color name="primary_text">#F7F1FC</color>
 
-    <color name="favorite_color">#C05BEA</color>
-
-    <color name="icon_color">#352044</color>
-
-    <color name="primary_text">#21172B</color>
-
-    <color name="glass_surface_top">#C9FFFFFF</color>
-    <color name="glass_surface_bottom">#A6E6D8F1</color>
-    <color name="glass_border">#CCFFFFFF</color>
-    <color name="glass_highlight">#99FFFFFF</color>
-    <color name="glass_selected_top">#D6C7A9EA</color>
-    <color name="glass_selected_bottom">#B69A7CC8</color>
-    <color name="glass_input_top">#BFFFFFFF</color>
-    <color name="glass_input_bottom">#99E5D9F0</color>
+    <color name="glass_surface_top">#C9271B3B</color>
+    <color name="glass_surface_bottom">#B20D0A18</color>
+    <color name="glass_border">#88D9B8FF</color>
+    <color name="glass_highlight">#77FFFFFF</color>
+    <color name="glass_selected_top">#D18B5ED1</color>
+    <color name="glass_selected_bottom">#B65D3596</color>
+    <color name="glass_input_top">#B32D2046</color>
+    <color name="glass_input_bottom">#9920162E</color>
     <color name="glass_button_top">#D18B5ED1</color>
     <color name="glass_button_bottom">#C65D3596</color>
 </resources>
