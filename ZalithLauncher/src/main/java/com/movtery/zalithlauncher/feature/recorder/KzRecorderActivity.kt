@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.feature.recorder
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -16,11 +17,17 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import android.content.pm.PackageManager
 import java.io.File
 
 class KzRecorderActivity : ComponentActivity() {
     private lateinit var status: TextView
     private lateinit var floatingSwitch: Switch
+
+    private val microphonePermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) launchScreenCapture()
+        else Toast.makeText(this, "Bạn chưa cấp quyền micro; hãy tắt thu micro hoặc cấp quyền để tiếp tục.", Toast.LENGTH_LONG).show()
+    }
 
     private val captureLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
@@ -83,8 +90,16 @@ class KzRecorderActivity : ComponentActivity() {
                         Uri.parse("package:$packageName")))
                     return@setOnClickListener
                 }
-                val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-                captureLauncher.launch(manager.createScreenCaptureIntent())
+                val prefs = getSharedPreferences(KzScreenRecorderService.PREFS, Context.MODE_PRIVATE)
+                val wantsMicrophone = prefs.getBoolean(KzScreenRecorderService.KEY_RECORD_MIC, false)
+                if (wantsMicrophone && ContextCompat.checkSelfPermission(
+                        this@KzRecorderActivity, Manifest.permission.RECORD_AUDIO
+                    ) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    return@setOnClickListener
+                }
+                launchScreenCapture()
             }
         }
         val stop = Button(this).apply {
@@ -127,6 +142,11 @@ class KzRecorderActivity : ComponentActivity() {
             }
             refreshStatus()
         }
+    }
+
+    private fun launchScreenCapture() {
+        val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        captureLauncher.launch(manager.createScreenCaptureIntent())
     }
 
     private fun refreshStatus() {
