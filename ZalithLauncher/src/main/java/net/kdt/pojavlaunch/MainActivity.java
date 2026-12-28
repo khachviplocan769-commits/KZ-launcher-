@@ -563,7 +563,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 collapsed ? kzDp(4) : kzDp(8), collapsed ? kzDp(4) : kzDp(8));
         android.widget.FrameLayout.LayoutParams params =
                 (android.widget.FrameLayout.LayoutParams) panel.getLayoutParams();
-        params.width = collapsed ? kzDp(48) : kzDp(210);
+        params.width = collapsed ? kzDp(56) : kzDp(210);
         params.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
         panel.setLayoutParams(params);
         panel.post(() -> {
@@ -674,7 +674,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         final float[] down = new float[2];
         final int[] origin = new int[2];
         final boolean[] dragged = new boolean[1];
-        header.setOnTouchListener((view, event) -> {
+        android.view.View.OnTouchListener assistantDragListener = (view, event) -> {
             android.widget.FrameLayout.LayoutParams lp =
                     (android.widget.FrameLayout.LayoutParams) panel.getLayoutParams();
             switch (event.getActionMasked()) {
@@ -708,7 +708,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     return true;
             }
             return false;
-        });
+        };
+        // The title TextView receives touches before its parent; bind both so dragging
+        // works from the visible title area in expanded and compact modes.
+        header.setOnTouchListener(assistantDragListener);
+        mKzAssistantHeader.setOnTouchListener(assistantDragListener);
     }
 
     private void updateKzAssistantRecorderStatus() {
