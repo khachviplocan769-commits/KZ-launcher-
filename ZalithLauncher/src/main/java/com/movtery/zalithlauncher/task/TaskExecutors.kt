@@ -10,7 +10,17 @@ import java.util.concurrent.TimeUnit
 
 class TaskExecutors {
     companion object {
-        private val defaultExecutors: ExecutorService = ThreadPoolExecutor(4, 4, 500, TimeUnit.MILLISECONDS, LinkedBlockingQueue())
+        private val defaultExecutors: ExecutorService = ThreadPoolExecutor(
+            4,
+            4,
+            30,
+            TimeUnit.SECONDS,
+            LinkedBlockingQueue()
+        ).apply {
+            // Keep the existing four-task concurrency, but release idle worker
+            // threads after 30 seconds so the launcher does not retain them forever.
+            allowCoreThreadTimeOut(true)
+        }
         private val uiHandler = Handler(Looper.getMainLooper())
 
         @JvmStatic
