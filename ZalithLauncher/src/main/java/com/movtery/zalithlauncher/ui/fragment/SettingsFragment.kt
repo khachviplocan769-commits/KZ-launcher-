@@ -356,6 +356,8 @@ private class KzStudioSettingsFragment : Fragment() {
                 val prefs = remember { context.getSharedPreferences(com.movtery.zalithlauncher.feature.recorder.KzScreenRecorderService.PREFS, android.content.Context.MODE_PRIVATE) }
                 var effectsEnabled by remember { mutableStateOf(com.movtery.zalithlauncher.setting.Settings.Manager.getValue("animation", true) { it.toBooleanStrictOrNull() }) }
                 var floatingEnabled by remember { mutableStateOf(prefs.getBoolean(com.movtery.zalithlauncher.feature.recorder.KzScreenRecorderService.KEY_FLOATING_ENABLED, false)) }
+                var microphoneEnabled by remember { mutableStateOf(prefs.getBoolean(com.movtery.zalithlauncher.feature.recorder.KzScreenRecorderService.KEY_RECORD_MIC, false)) }
+                var noiseSuppression by remember { mutableStateOf(prefs.getBoolean(com.movtery.zalithlauncher.feature.recorder.KzScreenRecorderService.KEY_NOISE_SUPPRESSION, true)) }
                 var quality by remember { mutableStateOf(prefs.getString("record_quality", "1080p") ?: "1080p") }
                 var fps by remember { mutableIntStateOf(prefs.getInt("record_fps", 30)) }
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -370,6 +372,15 @@ private class KzStudioSettingsFragment : Fragment() {
                             Column(Modifier.weight(1f)) { Text("Nút quay nổi", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp); Text("Hiện nút điều khiển khi đang chơi", color = KzMuted, fontSize = 9.sp) }
                             Switch(checked = floatingEnabled, onCheckedChange = { enabled -> floatingEnabled = enabled; prefs.edit().putBoolean(com.movtery.zalithlauncher.feature.recorder.KzScreenRecorderService.KEY_FLOATING_ENABLED, enabled).apply() })
                         }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) { Text("Thu âm micro", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp); Text("Ghi giọng nói cùng video", color = KzMuted, fontSize = 9.sp) }
+                            Switch(checked = microphoneEnabled, onCheckedChange = { enabled -> microphoneEnabled = enabled; prefs.edit().putBoolean(com.movtery.zalithlauncher.feature.recorder.KzScreenRecorderService.KEY_RECORD_MIC, enabled).apply() })
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) { Text("Lọc ồn micro", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp); Text("Dùng nguồn thu âm tối ưu cho đàm thoại khi thiết bị hỗ trợ", color = KzMuted, fontSize = 9.sp) }
+                            Switch(checked = noiseSuppression, enabled = microphoneEnabled, onCheckedChange = { enabled -> noiseSuppression = enabled; prefs.edit().putBoolean(com.movtery.zalithlauncher.feature.recorder.KzScreenRecorderService.KEY_NOISE_SUPPRESSION, enabled).apply() })
+                        }
+                        Text("Âm thanh game: chưa hỗ trợ trên bộ mã hóa hiện tại", color = KzMuted, fontSize = 9.sp)
                         Text("Độ phân giải", color = Color(0xFFE7DDF5), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { listOf("720p", "1080p").forEach { option -> val selected = quality == option; Text(option, Modifier.clip(RoundedCornerShape(10.dp)).background(if (selected) Color(0xFF563777) else Color(0xFF292331)).border(1.dp, if (selected) KzPurple else Color(0x335F536D), RoundedCornerShape(10.dp)).clickable { quality = option; prefs.edit().putString("record_quality", option).apply() }.padding(horizontal = 15.dp, vertical = 9.dp), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold) } }
                         Text("Tốc độ khung hình", color = Color(0xFFE7DDF5), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
