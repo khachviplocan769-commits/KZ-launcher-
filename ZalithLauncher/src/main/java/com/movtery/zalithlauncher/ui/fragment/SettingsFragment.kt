@@ -56,7 +56,7 @@ import com.movtery.zalithlauncher.ui.fragment.settings.ControlSettingsFragment
 import com.movtery.zalithlauncher.ui.fragment.settings.ExperimentalSettingsFragment
 import com.movtery.zalithlauncher.ui.fragment.settings.GameSettingsFragment
 import com.movtery.zalithlauncher.ui.fragment.settings.LauncherSettingsFragment
-import com.movtery.zalith.zalithlauncher.ui.fragment.settings.KzPerformanceSettingsFragment
+import com.movtery.zalithlauncher.ui.fragment.settings.KzPerformanceSettingsFragment
 import com.movtery.zalithlauncher.ui.fragment.settings.VideoSettingsFragment
 import org.greenrobot.eventbus.EventBus
 
