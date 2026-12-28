@@ -116,10 +116,12 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                             BackgroundManager.saveProperties(backgroundMap)
                             refreshBackground()
 
-                            Toast.makeText(requireActivity(),
-                                StringUtils.insertSpace(getString(R.string.custom_background_selected, currentStatusName), fileName),
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            val selectedMessage = if (file.extension.equals("gif", ignoreCase = true)) {
+                                "Đã chọn GIF động cho " + currentStatusName.lowercase()
+                            } else {
+                                StringUtils.insertSpace(getString(R.string.custom_background_selected, currentStatusName), fileName)
+                            }
+                            Toast.makeText(requireActivity(), selectedMessage, Toast.LENGTH_SHORT).show()
                             filesDialog.dismiss()
                         }
                         filesDialog.show()
