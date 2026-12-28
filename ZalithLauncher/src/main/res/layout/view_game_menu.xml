@@ -6,6 +6,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/bg_kz_liquid_glass_panel"
+    android:clipToOutline="true"
     android:elevation="@dimen/_6sdp"
     android:padding="@dimen/_8sdp"
     tools:ignore="UseSwitchCompatOrMaterialXml">
@@ -16,6 +17,7 @@
         android:orientation="vertical"
         android:padding="@dimen/_12sdp"
         android:background="@drawable/bg_kz_liquid_glass_header"
+        android:clipToOutline="true"
         android:elevation="@dimen/_3sdp">
 
         <TextView
@@ -75,7 +77,8 @@
                 android:layout_marginTop="@dimen/_6sdp"
                 android:orientation="vertical"
                 android:padding="@dimen/_8sdp"
-                android:background="@drawable/bg_kz_liquid_glass_item">
+                android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -121,6 +124,7 @@
                 </LinearLayout>
 
                 <Button
+                    android:background="@drawable/bg_kz_liquid_glass_button"
                     android:id="@+id/game_spotify_connect"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -135,6 +139,7 @@
                     android:orientation="horizontal">
 
                     <Button
+                    android:background="@drawable/bg_kz_liquid_glass_button"
                         android:id="@+id/game_spotify_previous"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -143,6 +148,7 @@
                         android:text="|◀" />
 
                     <Button
+                    android:background="@drawable/bg_kz_liquid_glass_button"
                         android:id="@+id/game_spotify_toggle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -151,6 +157,7 @@
                         android:text="▶" />
 
                     <Button
+                    android:background="@drawable/bg_kz_liquid_glass_button"
                         android:id="@+id/game_spotify_next"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -176,7 +183,8 @@
                 android:layout_marginTop="@dimen/_6sdp"
                 android:orientation="vertical"
                 android:padding="@dimen/_8sdp"
-                android:background="@drawable/bg_kz_liquid_glass_item">
+                android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true">
 
                 <TextView
                     android:id="@+id/game_kz_recorder_status"
@@ -187,6 +195,7 @@
                     android:textStyle="bold" />
 
                 <Button
+                    android:background="@drawable/bg_kz_liquid_glass_button"
                     android:id="@+id/game_kz_recorder_toggle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -201,6 +210,7 @@
                     android:orientation="horizontal">
 
                     <Button
+                    android:background="@drawable/bg_kz_liquid_glass_button"
                         android:id="@+id/game_kz_screenshot"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -209,6 +219,7 @@
                         android:text="▣ CHỤP ẢNH" />
 
                     <Button
+                    android:background="@drawable/bg_kz_liquid_glass_button"
                         android:id="@+id/game_kz_media_library"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -219,6 +230,7 @@
                 </LinearLayout>
 
                 <Button
+                    android:background="@drawable/bg_kz_liquid_glass_button"
                     android:id="@+id/game_kz_performance"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -227,6 +239,7 @@
                     android:text="▤ THÔNG TIN HIỆU NĂNG" />
 
                 <Button
+                    android:background="@drawable/bg_kz_liquid_glass_button"
                     android:id="@+id/game_kz_assistant"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -253,6 +266,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:text="@string/option_force_close"
                 android:gravity="center_horizontal"
                 android:paddingVertical="@dimen/_12sdp"
@@ -265,6 +279,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:text="@string/option_log_out"
                 android:gravity="center_horizontal"
                 android:paddingVertical="@dimen/_12sdp"
@@ -277,6 +292,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:text="@string/option_send_custom_key"
                 android:gravity="center_horizontal"
                 android:paddingVertical="@dimen/_12sdp"
@@ -295,6 +311,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:padding="@dimen/_8sdp"
                 app:ripple_for_relative="true">
 
@@ -323,6 +340,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:padding="@dimen/_8sdp"
                 app:ripple_for_relative="true">
 
@@ -447,6 +465,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:padding="@dimen/_8sdp"
                 app:ripple_for_relative="true">
 
@@ -475,6 +494,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:padding="@dimen/_8sdp"
                 app:ripple_for_relative="true">
 
@@ -639,6 +659,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:text="@string/custom_mouse_title"
                 android:gravity="center_horizontal"
                 android:paddingVertical="@dimen/_12sdp"
@@ -651,6 +672,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:text="@string/replacement_customcontrol"
                 android:gravity="center_horizontal"
                 android:paddingVertical="@dimen/_12sdp"
@@ -663,6 +685,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:text="@string/option_edit_controls"
                 android:gravity="center_horizontal"
                 android:paddingVertical="@dimen/_12sdp"
@@ -689,6 +712,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:padding="@dimen/_8sdp"
                 app:ripple_for_relative="true">
 
@@ -791,6 +815,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/_8sdp"
                     android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                     android:padding="@dimen/_8sdp"
                     app:ripple_for_relative="true">
 
@@ -819,6 +844,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/_8sdp"
                     android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                     android:padding="@dimen/_8sdp"
                     app:ripple_for_relative="true">
 
@@ -868,6 +894,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_40sdp"
                 android:background="@drawable/bg_kz_liquid_glass_item"
+                android:clipToOutline="true"
                 android:paddingVertical="@dimen/_12sdp"
                 android:paddingHorizontal="@dimen/padding_heavy"
                 app:spinner_arrow_tint="@color/primary_text"
