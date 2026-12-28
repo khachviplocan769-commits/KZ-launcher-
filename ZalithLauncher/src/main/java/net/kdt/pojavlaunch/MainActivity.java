@@ -539,8 +539,21 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mKzAssistantActions.setVisibility(collapsed ? android.view.View.GONE : android.view.View.VISIBLE);
         android.widget.LinearLayout panel = (android.widget.LinearLayout) mKzAssistantPanel;
         android.widget.LinearLayout header = (android.widget.LinearLayout) mKzAssistantHeader.getParent();
-        android.view.View close = header.getChildAt(1);
-        close.setVisibility(collapsed ? android.view.View.GONE : android.view.View.VISIBLE);
+        android.widget.TextView quickRecord = (android.widget.TextView) header.getChildAt(1);
+        quickRecord.setVisibility(android.view.View.VISIBLE);
+        quickRecord.setText(collapsed
+                ? (getSharedPreferences(KzScreenRecorderService.PREFS, MODE_PRIVATE)
+                        .getBoolean(KzScreenRecorderService.KEY_RECORDING, false) ? "■" : "●")
+                : "×");
+        quickRecord.setTextSize(collapsed ? 15 : 22);
+        quickRecord.setTextColor(collapsed
+                && getSharedPreferences(KzScreenRecorderService.PREFS, MODE_PRIVATE)
+                        .getBoolean(KzScreenRecorderService.KEY_RECORDING, false)
+                ? android.graphics.Color.rgb(255, 90, 110) : android.graphics.Color.WHITE);
+        android.widget.LinearLayout.LayoutParams quickParams =
+                (android.widget.LinearLayout.LayoutParams) quickRecord.getLayoutParams();
+        quickParams.width = kzDp(collapsed ? 24 : 32);
+        quickRecord.setLayoutParams(quickParams);
         mKzAssistantHeader.setText(collapsed ? "✦" : "✦ KZ GAME ASSISTANT  ⋮");
         mKzAssistantHeader.setGravity(collapsed
                 ? android.view.Gravity.CENTER : android.view.Gravity.CENTER_VERTICAL);
@@ -598,7 +611,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         close.setTextSize(22);
         close.setGravity(android.view.Gravity.CENTER);
         header.addView(close, new android.widget.LinearLayout.LayoutParams(kzDp(32), kzDp(34)));
-        close.setOnClickListener(v -> removeKzGameAssistant());
+        close.setOnClickListener(v -> {
+            if (mKzAssistantCollapsed) {
+                toggleInGameRecorder();
+                updateKzAssistantRecorderStatus();
+            } else {
+                removeKzGameAssistant();
+            }
+        });
         panel.addView(header);
 
         mKzAssistantActions = new android.widget.LinearLayout(this);
@@ -696,6 +716,19 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         android.content.SharedPreferences prefs =
                 getSharedPreferences(KzScreenRecorderService.PREFS, MODE_PRIVATE);
         boolean recording = prefs.getBoolean(KzScreenRecorderService.KEY_RECORDING, false);
+        if (mKzAssistantPanel != null && mKzAssistantCollapsed
+                && mKzAssistantHeader != null && mKzAssistantHeader.getParent() instanceof android.widget.LinearLayout) {
+            android.widget.LinearLayout header =
+                    (android.widget.LinearLayout) mKzAssistantHeader.getParent();
+            if (header.getChildCount() > 1 && header.getChildAt(1) instanceof android.widget.TextView) {
+                android.widget.TextView quickRecord = (android.widget.TextView) header.getChildAt(1);
+                quickRecord.setText(recording ? "■" : "●");
+                quickRecord.setTextColor(recording
+                        ? android.graphics.Color.rgb(255, 90, 110) : android.graphics.Color.WHITE);
+                quickRecord.setContentDescription(recording
+                        ? "Dừng và lưu quay màn hình" : "Bắt đầu quay màn hình");
+            }
+        }
         long startedAt = prefs.getLong(KzScreenRecorderService.KEY_STARTED_AT, 0L);
         if (recording && startedAt > 0L) {
             long seconds = Math.max(0L, (System.currentTimeMillis() - startedAt) / 1000L);
