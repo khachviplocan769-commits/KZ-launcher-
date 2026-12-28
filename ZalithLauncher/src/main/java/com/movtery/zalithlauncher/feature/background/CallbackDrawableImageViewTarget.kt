@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.feature.background
 
+import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
 import android.widget.ImageView
 import com.bumptech.glide.request.target.DrawableImageViewTarget
@@ -14,6 +15,7 @@ class CallbackDrawableImageViewTarget(
     override fun setResource(resource: Drawable?) {
         imageView.post {
             super.setResource(resource)
+            (resource as? Animatable)?.start()
             val isLoaded = resource != null
             callback?.callback(isLoaded)
         }
