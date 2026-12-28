@@ -48,9 +48,8 @@ object KzAccountCard {
         view.setViewCompositionStrategy(
             ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
-        view.isClickable = true
+        view.isClickable = false
         view.isFocusable = true
-        view.setOnClickListener { onClick.run() }
         view.setContent {
             MaterialTheme {
                 AccountCardContent(state.value) { onClick.run() }
