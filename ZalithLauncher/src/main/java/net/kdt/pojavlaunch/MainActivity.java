@@ -18,6 +18,8 @@ import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.media.projection.MediaProjectionManager;
+import net.kdt.pojavlaunch.services.RecordService;
 import android.os.IBinder;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -112,6 +114,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private ViewControlMenuBinding mControlSettingsBinding;
     private MenuSettingsInitListener mMenuSettingsInitListener;
     boolean isInEditor;
+
+    private static final int REQUEST_RECORD = 7701;
+    private static final int REQUEST_MIC = 7702;
 
     private SimpleTextWatcher mInputWatcher;
     private final AnimPlayer mInputPreviewAnim = new AnimPlayer();
@@ -313,6 +318,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        RecordService.stop(this);
         mMenuSettingsInitListener.closeSpinner();
         CallbackBridge.removeGrabListener(binding.mainTouchpad);
         CallbackBridge.removeGrabListener(binding.mainGameRenderView);
@@ -340,6 +346,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
+        if (requestCode == REQUEST_RECORD && resultCode == Activity.RESULT_OK && data != null) {
+            RecordService.start(this, resultCode, data);
+        }
+
         if (requestCode == 1 && resultCode == Activity.RESULT_OK) {
             try {
                 binding.mainControlLayout.loadLayout((String) null);
@@ -347,6 +357,31 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 Logging.e("LoadLayout", Tools.printToString(e));
             }
         }
+    }
+
+    private void toggleRecording() {
+        if (RecordService.isRecording()) {
+            RecordService.stop(this);
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            //denied is fine too, the video is then silent
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQUEST_MIC);
+            return;
+        }
+        askScreenCapture();
+    }
+
+    private void askScreenCapture() {
+        MediaProjectionManager manager = getSystemService(MediaProjectionManager.class);
+        startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_RECORD);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_MIC) askScreenCapture();
     }
 
     @Override
@@ -568,6 +603,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             //初始化点击事件
             this.binding.forceClose.setOnClickListener(this);
             this.binding.logOutput.setOnClickListener(this);
+            this.binding.recordScreen.setOnClickListener(this);
             this.binding.sendCustomKey.setOnClickListener(this);
             this.binding.openMemoryInfo.setOnCheckedChangeListener(this);
             this.binding.openMemoryInfoLayout.setOnClickListener(this);
@@ -676,6 +712,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         @Override public void onClick(View v) {
             if (v == binding.forceClose) ZHTools.dialogForceClose(MainActivity.this);
+            else if (v == binding.recordScreen) toggleRecording();
             else if (v == binding.logOutput) MainActivity.binding.mainLoggerView.toggleViewWithAnim();
             else if (v == binding.sendCustomKey) dialogSendCustomKey();
             else if (v == binding.openMemoryInfoLayout) MenuUtils.toggleSwitchState(binding.openMemoryInfo);

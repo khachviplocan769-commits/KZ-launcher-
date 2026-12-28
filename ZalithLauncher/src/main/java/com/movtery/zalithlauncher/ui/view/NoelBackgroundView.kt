@@ -24,6 +24,15 @@ class NoelBackgroundView @JvmOverloads constructor(
             invalidate()
         }
 
+    var theme: KzTheme = KzTheme.current(context)
+        set(value) {
+            field = value
+            updateSky()
+            invalidate()
+        }
+
+    private val startTime = SystemClock.uptimeMillis()
+
     private class Flake(
         val x: Float, val y: Float, val radius: Float,
         val speed: Float, val phase: Float, val alpha: Int
@@ -41,10 +50,12 @@ class NoelBackgroundView @JvmOverloads constructor(
     private val path = Path()
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        updateSky()
+    }
+
+    private fun updateSky() {
         skyPaint.shader = LinearGradient(
-            0f, 0f, 0f, h.toFloat(),
-            intArrayOf(0xFF150629.toInt(), 0xFF3A1470.toInt(), 0xFF7B3FC4.toInt()),
-            null, Shader.TileMode.CLAMP
+            0f, 0f, 0f, height.toFloat(), theme.sky, null, Shader.TileMode.CLAMP
         )
     }
 
@@ -61,15 +72,37 @@ class NoelBackgroundView @JvmOverloads constructor(
         canvas.drawPath(path, hillPaint)
     }
 
+    private fun drawSaturn(canvas: Canvas) {
+        val x = width * 0.6f
+        val y = height * 0.3f
+        val r = height * 0.11f
+        hillPaint.color = 0xFFD9B77A.toInt()
+        canvas.drawCircle(x, y, r, hillPaint)
+        hillPaint.style = Paint.Style.STROKE
+        hillPaint.strokeWidth = r * 0.18f
+        hillPaint.color = 0xAAF3E3C0.toInt()
+        canvas.save()
+        canvas.rotate(-18f, x, y)
+        canvas.drawOval(x - r * 1.9f, y - r * 0.45f, x + r * 1.9f, y + r * 0.45f, hillPaint)
+        canvas.restore()
+        hillPaint.style = Paint.Style.FILL
+    }
+
     override fun onDraw(canvas: Canvas) {
         if (drawScenery) {
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), skyPaint)
-            drawHill(canvas, 0.62f, 0.04f, 0f, 0x555B2A9D)
-            drawHill(canvas, 0.73f, 0.05f, 2.1f, 0x668B5CD6)
-            drawHill(canvas, 0.86f, 0.03f, 4.2f, 0x77C9A7F5)
+            if (theme == KzTheme.SATURN) drawSaturn(canvas)
+            if (theme != KzTheme.NONE) {
+                val color = theme.sky[2] and 0x00FFFFFF
+                drawHill(canvas, 0.62f, 0.04f, 0f, color or 0x44000000)
+                drawHill(canvas, 0.73f, 0.05f, 2.1f, color or 0x66000000)
+                drawHill(canvas, 0.86f, 0.03f, 4.2f, color or 0x88000000.toInt())
+            }
         }
+        val particle = theme.particle ?: return
+        snowPaint.color = particle
 
-        val time = SystemClock.uptimeMillis() / 1000f
+        val time = (SystemClock.uptimeMillis() - startTime) / 1000f
         val density = resources.displayMetrics.density
         for (flake in flakes) {
             val y = (flake.y + time * flake.speed) % 1f * height

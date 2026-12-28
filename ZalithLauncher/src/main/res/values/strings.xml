@@ -693,4 +693,12 @@
     <!-- Sponsorship Related -->
     <string name="request_sponsorship_title">Support My Development</string>
     <string name="request_sponsorship_message">Most of the content in this software is developed and maintained by me alone. If you find this software helpful and are in a position to do so, I hope you will consider sponsoring me to give me more motivation to continue developing and improving it. Thank you for your support!</string>
+    <string name="kz_music_choose">Choose music</string>
+    <string name="kz_music_off">Turn music off</string>
+    <string name="kz_record">Screen recording (start / stop)</string>
+    <string name="kz_record_started">Recording the screen</string>
+    <string name="kz_record_saved">Video saved to Movies/KZLauncher</string>
+    <string name="kz_record_failed">Could not start recording</string>
+    <string name="kz_fps_title">FPS Boost</string>
+    <string name="kz_fps_desc">Skips GL error checks, uses a second GL thread and the fast CPU cores. Applies from the next game start. Turn it off if the game crashes.</string>
 </resources>

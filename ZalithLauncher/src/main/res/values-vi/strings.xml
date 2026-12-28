@@ -687,4 +687,12 @@
     <!-- Sponsorship Related -->
     <string name="request_sponsorship_title">Hỗ trợ phát triển của tôi</string>
     <string name="request_sponsorship_message">Phần lớn nội dung của phần mềm này do một mình tôi phát triển và bảo trì. Nếu bạn thấy phần mềm này hữu ích và có điều kiện, mong bạn xem xét tài trợ cho tôi, để tôi có thêm động lực tiếp tục phát triển và cải tiến, cảm ơn sự ủng hộ của bạn!</string>
+    <string name="kz_music_choose">Chọn nhạc</string>
+    <string name="kz_music_off">Tắt nhạc</string>
+    <string name="kz_record">Quay màn hình (bật / tắt)</string>
+    <string name="kz_record_started">Đang quay màn hình</string>
+    <string name="kz_record_saved">Đã lưu video vào Movies/KZLauncher</string>
+    <string name="kz_record_failed">Không quay được màn hình</string>
+    <string name="kz_fps_title">Tăng FPS</string>
+    <string name="kz_fps_desc">Bỏ kiểm tra lỗi GL, dùng thêm luồng GL và nhân CPU mạnh. Áp dụng từ lần mở game sau. Nếu game bị văng, hãy tắt đi.</string>
 </resources>

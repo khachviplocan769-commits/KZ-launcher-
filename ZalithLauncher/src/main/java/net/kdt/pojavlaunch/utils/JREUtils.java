@@ -254,6 +254,15 @@ public final class JREUtils {
 
         envMap.put("POJAV_RENDERER", rendererId);
 
+        //FPS Boost, putIfAbsent keeps the values from custom_env.txt and the renderer
+        if (AllSettings.getFpsBoost().getValue()) {
+            envMap.putIfAbsent("LIBGL_NOERROR", "1");
+            envMap.putIfAbsent("MESA_NO_ERROR", "1");
+            envMap.putIfAbsent("mesa_glthread", "true");
+            envMap.putIfAbsent("ZINK_DESCRIPTORS", "lazy");
+            envMap.putIfAbsent("POJAV_BIG_CORE_AFFINITY", "1");
+        }
+
         if (RendererPluginManager.getSelectedRendererPlugin() != null) return;
 
         if (!rendererId.startsWith("opengles")) {
