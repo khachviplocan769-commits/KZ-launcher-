@@ -106,47 +106,67 @@ private fun QuickActionsContent(
         }
     }
     var itemWidthPx by remember { mutableIntStateOf(1) }
+    var itemHeightPx by remember { mutableIntStateOf(1) }
     var draggedId by remember { mutableStateOf<String?>(null) }
-    var dragDistance by remember { mutableStateOf(0f) }
+    var dragDistanceX by remember { mutableStateOf(0f) }
+    var dragDistanceY by remember { mutableStateOf(0f) }
 
-    fun moveDraggedItem(id: String, deltaX: Float) {
-        if (itemWidthPx <= 0) return
-        dragDistance += deltaX
-        val steps = (dragDistance / itemWidthPx).toInt()
-        if (steps == 0) return
+    fun moveDraggedItem(id: String, deltaX: Float, deltaY: Float) {
+        if (itemWidthPx <= 0 || itemHeightPx <= 0) return
+        dragDistanceX += deltaX
+        dragDistanceY += deltaY
+        val columnSteps = (dragDistanceX / itemWidthPx).toInt()
+        val rowSteps = (dragDistanceY / itemHeightPx).toInt()
+        if (columnSteps == 0 && rowSteps == 0) return
         val from = actions.indexOfFirst { it.id == id }
         if (from < 0) return
-        val to = (from + steps).coerceIn(0, actions.lastIndex)
+        val to = (from + columnSteps + rowSteps * 3).coerceIn(0, actions.lastIndex)
         if (to != from) {
             val moving = actions.removeAt(from)
             actions.add(to, moving)
-            dragDistance -= steps * itemWidthPx
+            dragDistanceX -= columnSteps * itemWidthPx
+            dragDistanceY -= rowSteps * itemHeightPx
         }
     }
 
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
-        actions.forEach { item ->
-            QuickAction(
-                item = item,
-                isDragging = draggedId == item.id,
-                onItemSize = { itemWidthPx = it },
-                onDragStart = {
-                    draggedId = item.id
-                    dragDistance = 0f
-                },
-                onDrag = { moveDraggedItem(item.id, it) },
-                onDragEnd = {
-                    draggedId = null
-                    dragDistance = 0f
-                    preferences.edit()
-                        .putString("quick_action_order", actions.joinToString(",") { it.id })
-                        .apply()
-                },
-                modifier = Modifier.weight(1f)
-            )
+        actions.chunked(3).forEach { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                rowItems.forEach { item ->
+                    QuickAction(
+                        item = item,
+                        isDragging = draggedId == item.id,
+                        onItemSize = { width, height ->
+                            itemWidthPx = width
+                            itemHeightPx = height
+                        },
+                        onDragStart = {
+                            draggedId = item.id
+                            dragDistanceX = 0f
+                            dragDistanceY = 0f
+                        },
+                        onDrag = { dx, dy -> moveDraggedItem(item.id, dx, dy) },
+                        onDragEnd = {
+                            draggedId = null
+                            dragDistanceX = 0f
+                            dragDistanceY = 0f
+                            preferences.edit()
+                                .putString("quick_action_order", actions.joinToString(",") { it.id })
+                                .apply()
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                repeat(3 - rowItems.size) {
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
+                }
+            }
         }
     }
 }
@@ -156,28 +176,29 @@ private fun QuickActionsContent(
 private fun QuickAction(
     item: QuickActionItem,
     isDragging: Boolean,
-    onItemSize: (Int) -> Unit,
+    onItemSize: (Int, Int) -> Unit,
     onDragStart: () -> Unit,
-    onDrag: (Float) -> Unit,
+    onDrag: (Float, Float) -> Unit,
     onDragEnd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
-            .onSizeChanged { onItemSize(it.width) }
+            .onSizeChanged { onItemSize(it.width, it.height) }
             .background(
-                if (isDragging) Brush.verticalGradient(listOf(Color(0xAA9A72D7), Color(0x66513B79))) else Brush.verticalGradient(listOf(Color(0x665D4B7A), Color(0x221D192C), Color(0x443E3455))),
-                RoundedCornerShape(14.dp)
+                if (isDragging) Brush.verticalGradient(listOf(Color(0xCC9A72D7), Color(0x88513B79)))
+                else Brush.verticalGradient(listOf(Color(0x775D4B7A), Color(0x331D192C), Color(0x553E3455))),
+                RoundedCornerShape(16.dp)
             )
             .border(
-                0.7.dp,
-                if (isDragging) Color(0xFFFFFFFF) else Color(0x66FFFFFF),
-                RoundedCornerShape(14.dp)
+                0.8.dp,
+                if (isDragging) Color.White else Color(0x77FFFFFF),
+                RoundedCornerShape(16.dp)
             )
             .combinedClickable(onClick = item.onClick, onLongClick = item.onLongClick)
-            .padding(horizontal = 2.dp, vertical = 5.dp),
+            .padding(horizontal = 5.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(0.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
             text = "⠿",
@@ -188,26 +209,26 @@ private fun QuickAction(
                     onDragCancel = { onDragEnd() },
                     onDrag = { change, amount ->
                         change.consume()
-                        onDrag(amount.x)
+                        onDrag(amount.x, amount.y)
                     }
                 )
             },
-            color = Color(0xFF817493),
-            fontSize = 6.sp,
-            lineHeight = 7.sp
+            color = Color(0xFF9A8BAD),
+            fontSize = 9.sp,
+            lineHeight = 10.sp
         )
         Text(
             text = item.glyph,
-            color = Color(0xFFD7BFFF),
-            fontSize = 12.sp,
-            lineHeight = 13.sp,
+            color = Color(0xFFE0CCFF),
+            fontSize = 19.sp,
+            lineHeight = 21.sp,
             fontWeight = FontWeight.SemiBold
         )
         Text(
             text = item.label,
-            color = Color(0xFFEAE3F6),
-            fontSize = 7.sp,
-            lineHeight = 8.sp,
+            color = Color(0xFFF0E9FA),
+            fontSize = 10.sp,
+            lineHeight = 12.sp,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
             maxLines = 1
