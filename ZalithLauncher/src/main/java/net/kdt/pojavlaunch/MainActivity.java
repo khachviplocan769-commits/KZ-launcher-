@@ -941,7 +941,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.gameKzPerformance.setOnClickListener(v -> showKzPerformanceInfo());
             this.binding.gameKzAssistant.setOnClickListener(v -> {
                 toggleKzGameAssistant();
-                binding.mainDrawerOptions.closeDrawer(binding.mainNavigationView);
+                MainActivity.binding.mainDrawerOptions.closeDrawer(MainActivity.binding.mainNavigationView);
             });
             this.binding.gameSpotifyPrevious.setOnClickListener(v -> {
                 SpotifyMediaController.previous(SpotifyMediaController.getController(MainActivity.this));
