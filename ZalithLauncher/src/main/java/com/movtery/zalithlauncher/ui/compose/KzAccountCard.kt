@@ -5,6 +5,7 @@ import android.graphics.drawable.Drawable
 import android.widget.ImageView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,10 +48,12 @@ object KzAccountCard {
         view.setViewCompositionStrategy(
             ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
+        view.isClickable = true
+        view.isFocusable = true
         view.setOnClickListener { onClick.run() }
         view.setContent {
             MaterialTheme {
-                AccountCardContent(state.value)
+                AccountCardContent(state.value) { onClick.run() }
             }
         }
     }
@@ -86,18 +89,23 @@ object KzAccountCard {
 }
 
 @androidx.compose.runtime.Composable
-private fun AccountCardContent(account: KzAccountCard.AccountState) {
+private fun AccountCardContent(account: KzAccountCard.AccountState, onClick: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = Color(0xB8171321),
+        shape = RoundedCornerShape(16.dp),
+        color = Color(0x881D1830),
         modifier = Modifier
-            .padding(horizontal = 12.dp, vertical = 2.dp)
-            .border(1.dp, Color(0x445A4778), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .border(1.dp, Color(0x88E4D5FF), RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
     ) {
         Row(
             modifier = Modifier
-                .background(Color(0x221D152B))
-                .padding(horizontal = 10.dp, vertical = 6.dp),
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(Color(0x665F4A82), Color(0x221A1728), Color(0x443C3156))
+                    ), RoundedCornerShape(16.dp)
+                )
+                .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
