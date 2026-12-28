@@ -77,7 +77,8 @@ class KzScreenRecorderService : Service() {
 
         try { startRecording(resultCode, data) }
         catch (_: Exception) {
-            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_RECORDING, false).apply()
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_RECORDING, false).putLong(KEY_STARTED_AT, 0L).apply()
             stopRecording()
         }
         return START_NOT_STICKY
@@ -127,7 +128,9 @@ class KzScreenRecorderService : Service() {
         mediaRecorder.start()
         startedAt = System.currentTimeMillis()
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean(KEY_RECORDING, true).putString(KEY_LAST_FILE, output.absolutePath).apply()
+            .putBoolean(KEY_RECORDING, true)
+            .putLong(KEY_STARTED_AT, startedAt)
+            .putString(KEY_LAST_FILE, output.absolutePath).apply()
         timerView?.text = "● 00:00"
         toggleView?.text = "DỪNG & LƯU"
         handler.removeCallbacks(timerTask)
@@ -246,6 +249,7 @@ class KzScreenRecorderService : Service() {
         const val EXTRA_DATA = "projection_data"
         const val PREFS = "kz_screen_recorder"
         const val KEY_RECORDING = "recording"
+        const val KEY_STARTED_AT = "started_at"
         const val KEY_LAST_FILE = "last_file"
         const val KEY_FLOATING_ENABLED = "floating_enabled"
         private const val CHANNEL_ID = "kz_screen_recording"
