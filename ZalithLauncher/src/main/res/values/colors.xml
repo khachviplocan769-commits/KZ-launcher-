@@ -12,23 +12,23 @@
     <color name="background_menu_element">#7540A5</color>
     <color name="background_ripple_effect">#B9A5D0</color>
 
-    <color name="button_background">#E8DFF1</color>
-    <color name="button_background_selected">#D4C1E8</color>
-    <color name="dialog_background">#FBF9FE</color>
+    <color name="button_background">#CC8154B8</color>
+    <color name="button_background_selected">#E69B70D2</color>
+    <color name="dialog_background">#E6F8F4FC</color>
 
     <color name="menu_bar">#542080</color>
     <color name="menu_bar_text">#FFFFFF</color>
-    <color name="menu_overlay">#DDF4EFFA</color>
+    <color name="menu_overlay">#99EDE5F5</color>
     <color name="menu_progress">#8A4DB8</color>
 
-    <color name="background_item">#E8FFFFFF</color>
-    <color name="background_item_selected">#E5D7F2</color>
-    <color name="background_item_disabled">#D9E8DCEB</color>
+    <color name="background_item">#99FFFFFF</color>
+    <color name="background_item_selected">#CCBFA2E6</color>
+    <color name="background_item_disabled">#66DCD3E6</color>
     <color name="background_sponsor_intermediate">#CCF4D8FF</color>
     <color name="background_sponsor_advanced">#CCF2C8E8</color>
 
-    <color name="edit_box_fill">#EEE7F5</color>
-    <color name="edit_box_fill_selected">#E2D4EF</color>
+    <color name="edit_box_fill">#99E7DDF0</color>
+    <color name="edit_box_fill_selected">#CCCFB9E5</color>
 
     <color name="mod_category_fill">#80B99BCF</color>
     <color name="text_background_fill">#B3E8DFF0</color>
@@ -40,4 +40,15 @@
     <color name="icon_color">#352044</color>
 
     <color name="primary_text">#21172B</color>
+
+    <color name="glass_surface_top">#C9FFFFFF</color>
+    <color name="glass_surface_bottom">#A6E6D8F1</color>
+    <color name="glass_border">#CCFFFFFF</color>
+    <color name="glass_highlight">#99FFFFFF</color>
+    <color name="glass_selected_top">#D6C7A9EA</color>
+    <color name="glass_selected_bottom">#B69A7CC8</color>
+    <color name="glass_input_top">#BFFFFFFF</color>
+    <color name="glass_input_bottom">#99E5D9F0</color>
+    <color name="glass_button_top">#D18B5ED1</color>
+    <color name="glass_button_bottom">#C65D3596</color>
 </resources>
