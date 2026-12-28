@@ -554,6 +554,13 @@ public class LauncherActivity extends BaseActivity {
         binding.progressLayout.cleanUpObservers();
         ProgressKeeper.removeTaskCountListener(binding.progressLayout);
         ProgressKeeper.removeTaskCountListener(mProgressServiceKeeper);
+        ProgressKeeper.removeTaskCountListener(mDoubleLaunchPreventionListener);
+
+        // Stop the notice request when the launcher screen is destroyed.
+        if (checkNotice != null) {
+            checkNotice.cancel(true);
+            checkNotice = null;
+        }
 
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);
         ContextExecutor.clearActivity();
