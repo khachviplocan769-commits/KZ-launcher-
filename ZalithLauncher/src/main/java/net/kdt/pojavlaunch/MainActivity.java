@@ -533,6 +533,34 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         panel.setLayoutParams(params);
     }
 
+    private void setKzAssistantCollapsed(boolean collapsed) {
+        if (mKzAssistantPanel == null || mKzAssistantActions == null || mKzAssistantHeader == null) return;
+        mKzAssistantCollapsed = collapsed;
+        mKzAssistantActions.setVisibility(collapsed ? android.view.View.GONE : android.view.View.VISIBLE);
+        android.widget.LinearLayout panel = (android.widget.LinearLayout) mKzAssistantPanel;
+        android.widget.LinearLayout header = (android.widget.LinearLayout) mKzAssistantHeader.getParent();
+        android.view.View close = header.getChildAt(1);
+        close.setVisibility(collapsed ? android.view.View.GONE : android.view.View.VISIBLE);
+        mKzAssistantHeader.setText(collapsed ? "✦" : "✦ KZ GAME ASSISTANT  ⋮");
+        mKzAssistantHeader.setGravity(collapsed
+                ? android.view.Gravity.CENTER : android.view.Gravity.CENTER_VERTICAL);
+        header.setPadding(collapsed ? 0 : kzDp(8), collapsed ? 0 : kzDp(5),
+                collapsed ? 0 : kzDp(4), collapsed ? 0 : kzDp(5));
+        panel.setPadding(collapsed ? kzDp(4) : kzDp(8), collapsed ? kzDp(4) : kzDp(8),
+                collapsed ? kzDp(4) : kzDp(8), collapsed ? kzDp(4) : kzDp(8));
+        android.widget.FrameLayout.LayoutParams params =
+                (android.widget.FrameLayout.LayoutParams) panel.getLayoutParams();
+        params.width = collapsed ? kzDp(48) : kzDp(210);
+        params.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+        panel.setLayoutParams(params);
+        panel.post(() -> {
+            if (mKzAssistantPanel == panel) {
+                clampKzAssistantPosition(panel, (android.widget.FrameLayout) panel.getParent(),
+                        (android.widget.FrameLayout.LayoutParams) panel.getLayoutParams());
+            }
+        });
+    }
+
     private void toggleKzGameAssistant() {
         if (mKzAssistantPanel != null) {
             removeKzGameAssistant();
@@ -651,8 +679,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     return true;
                 case android.view.MotionEvent.ACTION_UP:
                     if (!dragged[0]) {
-                        mKzAssistantCollapsed = !mKzAssistantCollapsed;
-                        mKzAssistantActions.setVisibility(mKzAssistantCollapsed ? android.view.View.GONE : android.view.View.VISIBLE);
+                        setKzAssistantCollapsed(!mKzAssistantCollapsed);
                     } else {
                         saveKzAssistantPosition((android.widget.FrameLayout.LayoutParams) panel.getLayoutParams());
                     }
