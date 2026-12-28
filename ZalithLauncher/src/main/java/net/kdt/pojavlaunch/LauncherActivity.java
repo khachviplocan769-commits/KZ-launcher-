@@ -439,6 +439,11 @@ public class LauncherActivity extends BaseActivity {
                 Tools.backToMainMenu(this);
             }
         });
+        binding.homeButton.setOnClickListener(v -> {
+            ViewAnimUtils.setViewAnim(binding.homeButton, Animations.Pulse);
+            Fragment fragment = getSupportFragmentManager().findFragmentById(binding.containerFragment.getId());
+            if (!(fragment instanceof MainMenuFragment)) Tools.backToMainMenu(this);
+        });
         binding.appTitleText.setText(InfoDistributor.APP_NAME);
         binding.appTitleText.setOnClickListener(v -> {
             String shiftedString = StringUtils.shiftString(binding.appTitleText.getText().toString(), ShiftDirection.RIGHT, 1);
@@ -590,6 +595,7 @@ public class LauncherActivity extends BaseActivity {
 
     private void refreshTopBarColor(boolean loadFromBackground) {
         int backgroundMenuTop = ContextCompat.getColor(this, R.color.background_menu_top);
+        binding.noelBackground.setDrawScenery(!loadFromBackground);
 
         if (loadFromBackground) {
             Bitmap bitmap = ImageUtils.getBitmapFromImageView(binding.backgroundView);
@@ -609,6 +615,7 @@ public class LauncherActivity extends BaseActivity {
 
                 ColorStateList colorStateList = ColorStateList.valueOf(mutedColor);
                 binding.appTitleText.setTextColor(mutedColor);
+                binding.homeButton.setImageTintList(colorStateList);
                 binding.downloadButton.setImageTintList(colorStateList);
                 binding.settingButton.setImageTintList(colorStateList);
 
@@ -618,6 +625,7 @@ public class LauncherActivity extends BaseActivity {
         binding.topLayout.setBackgroundColor(backgroundMenuTop);
         binding.appTitleText.setTextColor(ContextCompat.getColor(this, R.color.menu_bar_text));
         ColorStateList colorStateList = ColorStateList.valueOf(0xFFFFFFFF);
+        binding.homeButton.setImageTintList(colorStateList);
         binding.downloadButton.setImageTintList(colorStateList);
         binding.settingButton.setImageTintList(colorStateList);
     }

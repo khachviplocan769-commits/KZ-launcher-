@@ -20,7 +20,6 @@ import com.movtery.zalithlauncher.InfoDistributor;
 import com.movtery.zalithlauncher.context.ContextExecutor;
 import com.movtery.zalithlauncher.context.LocaleHelper;
 import com.movtery.zalithlauncher.feature.log.Logging;
-import com.movtery.zalithlauncher.setting.AllSettings;
 import com.movtery.zalithlauncher.ui.activity.ErrorActivity;
 import com.movtery.zalithlauncher.utils.path.PathManager;
 import com.movtery.zalithlauncher.utils.ZHTools;
@@ -31,7 +30,6 @@ import java.io.File;
 import java.io.PrintStream;
 import java.text.DateFormat;
 import java.util.Date;
-import java.util.Objects;
 
 public class PojavApplication extends Application {
 	public static final String CRASH_REPORT_TAG = "ZalithCrashReport";
@@ -84,18 +82,8 @@ public class PojavApplication extends Application {
 			startActivity(ferrorIntent);
 		}
 
-		//设置主题
-		String launcherTheme = AllSettings.getLauncherTheme().getValue();
-		if (!Objects.equals(launcherTheme, "system")) {
-			switch (launcherTheme) {
-				case "light" :
-					AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-					break;
-				case "dark" :
-					AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-					break;
-			}
-		}
+		//The purple Christmas palette is dark, so the app always runs in night mode
+		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
 	}
 
 	@Override

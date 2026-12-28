@@ -2,36 +2,36 @@
 <resources>
     <color name="black_or_white">#FFFFFF</color>
 
-    <color name="background_app">#181818</color>
+    <color name="background_app">#1E0B36</color>
     <color name="background_app_error">#431A1A</color>
-    <color name="background_overlay">#464646</color>
-    <color name="background_status_bar">#242424</color>
-    <color name="background_menu_top">#232323</color>
+    <color name="background_overlay">#4A3466</color>
+    <color name="background_status_bar">#1A0930</color>
+    <color name="background_menu_top">#2A1048</color>
     <color name="background_menu_top_error">#E62E0909</color>
-    <color name="background_menu_element">#1F7281</color>
-    <color name="background_ripple_effect">#DCDCDC</color>
+    <color name="background_menu_element">#7B3FC4</color>
+    <color name="background_ripple_effect">#D9B8FF</color>
 
-    <color name="button_background">#3C3C3C</color>
-    <color name="button_background_selected">#5B5B5B</color>
-    <color name="dialog_background">#232323</color>
+    <color name="button_background">#553A7D</color>
+    <color name="button_background_selected">#7B3FC4</color>
+    <color name="dialog_background">#2C1650</color>
 
-    <color name="menu_bar">#555555</color>
-    <color name="menu_overlay">#BE232323</color>
-    <color name="menu_progress">#888888</color>
+    <color name="menu_bar">#4B2A73</color>
+    <color name="menu_overlay">#B32A1048</color>
+    <color name="menu_progress">#C084FC</color>
 
-    <color name="background_item">#BF2E2E2E</color>
-    <color name="background_item_selected">#D8373737</color>
+    <color name="background_item">#8C3B1D66</color>
+    <color name="background_item_selected">#D86D35B0</color>
     <color name="background_item_disabled">#D8452828</color>
     <color name="background_sponsor_intermediate">#80BD6C2D</color>
     <color name="background_sponsor_advanced">#80B83C1F</color>
 
-    <color name="edit_box_fill">#4C4C4C</color>
-    <color name="edit_box_fill_selected">#636363</color>
+    <color name="edit_box_fill">#4A2D70</color>
+    <color name="edit_box_fill_selected">#634091</color>
 
-    <color name="mod_category_fill">#804C4C4C</color>
-    <color name="text_background_fill">#B3434343</color>
+    <color name="mod_category_fill">#804A2D70</color>
+    <color name="text_background_fill">#B33B1D66</color>
 
-    <color name="settings_category">#31E2D4</color>
+    <color name="settings_category">#FFD166</color>
 
     <color name="icon_color">#FFFFFF</color>
 
