@@ -17,6 +17,7 @@ import com.movtery.zalithlauncher.R;
 import com.movtery.zalithlauncher.databinding.ItemFileListViewBinding;
 import com.movtery.zalithlauncher.utils.file.FileTools;
 import com.movtery.zalithlauncher.utils.image.ImageUtils;
+import com.movtery.zalithlauncher.utils.image.ArchiveIconLoader;
 import com.movtery.zalithlauncher.utils.stringutils.StringUtils;
 
 import java.io.File;
@@ -200,6 +201,7 @@ public class FileRecyclerAdapter extends RecyclerView.Adapter<FileRecyclerAdapte
                 binding.check.setVisibility(View.GONE);
             }
 
+            ArchiveIconLoader.clear(binding.image);
             if (file != null && file.isFile() && ImageUtils.isImage(file)) {
                 Glide.with(context).load(file)
                         .override(binding.image.getWidth(), binding.image.getHeight())
@@ -207,6 +209,13 @@ public class FileRecyclerAdapter extends RecyclerView.Adapter<FileRecyclerAdapte
                         .into(new DrawableImageViewTarget(binding.image));
             } else {
                 binding.image.setImageDrawable(fileItemBean.image);
+                if (file != null && file.isFile()) {
+                    String lowerName = file.getName().toLowerCase(Locale.ROOT);
+                    if (lowerName.endsWith(".jar") || lowerName.endsWith(".jar.disabled")
+                            || lowerName.endsWith(".zip")) {
+                        ArchiveIconLoader.load(context, binding.image, file);
+                    }
+                }
             }
         }
     }
