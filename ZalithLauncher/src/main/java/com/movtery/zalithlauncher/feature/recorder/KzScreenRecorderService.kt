@@ -117,9 +117,23 @@ class KzScreenRecorderService : Service() {
             @Suppress("DEPRECATION") MediaRecorder()
         }
         recorder = mediaRecorder
+        val recordMicrophone = prefs.getBoolean(KEY_RECORD_MIC, false)
+        val noiseSuppression = prefs.getBoolean(KEY_NOISE_SUPPRESSION, true)
         mediaRecorder.apply {
+            if (recordMicrophone) {
+                setAudioSource(
+                    if (noiseSuppression) MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                    else MediaRecorder.AudioSource.MIC
+                )
+            }
             setVideoSource(MediaRecorder.VideoSource.SURFACE)
             setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            if (recordMicrophone) {
+                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                setAudioEncodingBitRate(128_000)
+                setAudioSamplingRate(44_100)
+                setAudioChannels(1)
+            }
             setVideoEncoder(MediaRecorder.VideoEncoder.H264)
             setVideoSize(width, height)
             setVideoFrameRate(fps)
@@ -260,6 +274,8 @@ class KzScreenRecorderService : Service() {
         const val KEY_FLOATING_ENABLED = "floating_enabled"
         const val KEY_QUALITY = "record_quality"
         const val KEY_FPS = "record_fps"
+        const val KEY_RECORD_MIC = "record_microphone"
+        const val KEY_NOISE_SUPPRESSION = "noise_suppression"
         private const val CHANNEL_ID = "kz_screen_recording"
         private const val NOTIFICATION_ID = 7301
     }
