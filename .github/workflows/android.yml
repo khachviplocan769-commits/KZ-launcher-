@@ -36,9 +36,21 @@ jobs:
           mkdir -p out
           ./gradlew jre_lwjgl3glfw:build --no-daemon
 
+      - name: Prepare KZ release signing
+        env:
+          KZ_KEYSTORE_BASE64: ${{ secrets.KZ_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KZ_KEYSTORE_BASE64" || { echo "::error::Missing KZ_KEYSTORE_BASE64 repository secret"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/kz-signing"
+          echo "$KZ_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kz-signing/kz-release.jks"
+          test -s "$RUNNER_TEMP/kz-signing/kz-release.jks"
+
       - name: Build Release ${{ matrix.arch }}
         env:
-          MOVTERY_KEYSTORE_PASSWORD: ${{ secrets.MOVTERY_KEYSTORE_PASSWORD }}
+          KZ_KEYSTORE_PATH: ${{ runner.temp }}/kz-signing/kz-release.jks
+          KZ_KEYSTORE_PASSWORD: ${{ secrets.KZ_KEYSTORE_PASSWORD }}
+          KZ_KEY_ALIAS: ${{ secrets.KZ_KEY_ALIAS }}
+          KZ_KEY_PASSWORD: ${{ secrets.KZ_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew ZalithLauncher:assembleRelease -Darch=${{ matrix.arch }} --no-daemon
@@ -78,9 +90,21 @@ jobs:
           mkdir -p out
           ./gradlew jre_lwjgl3glfw:build --no-daemon
 
+      - name: Prepare KZ release signing
+        env:
+          KZ_KEYSTORE_BASE64: ${{ secrets.KZ_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KZ_KEYSTORE_BASE64" || { echo "::error::Missing KZ_KEYSTORE_BASE64 repository secret"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/kz-signing"
+          echo "$KZ_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kz-signing/kz-release.jks"
+          test -s "$RUNNER_TEMP/kz-signing/kz-release.jks"
+
       - name: Build KZ Launcher 1.0.0 Beta ${{ matrix.arch }}
         env:
-          MOVTERY_KEYSTORE_PASSWORD: ${{ secrets.MOVTERY_KEYSTORE_PASSWORD }}
+          KZ_KEYSTORE_PATH: ${{ runner.temp }}/kz-signing/kz-release.jks
+          KZ_KEYSTORE_PASSWORD: ${{ secrets.KZ_KEYSTORE_PASSWORD }}
+          KZ_KEY_ALIAS: ${{ secrets.KZ_KEY_ALIAS }}
+          KZ_KEY_PASSWORD: ${{ secrets.KZ_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew ZalithLauncher:assembleRelease -Darch=${{ matrix.arch }} --no-daemon
