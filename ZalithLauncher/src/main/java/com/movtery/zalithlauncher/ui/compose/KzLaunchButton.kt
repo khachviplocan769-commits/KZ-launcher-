@@ -41,14 +41,14 @@ private fun LaunchButtonContent(label: String, onLaunch: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .height(48.dp)
             .background(
-                Brush.horizontalGradient(
-                    listOf(Color(0xFF8D55E9), Color(0xFF6335B7), Color(0xFF48258C))
+                Brush.verticalGradient(
+                    listOf(Color(0xCC9B70E5), Color(0x995C3C91), Color(0xAA2B2142))
                 ),
-                RoundedCornerShape(11.dp)
+                RoundedCornerShape(18.dp)
             )
-            .border(1.dp, Color(0x66E5D3FF), RoundedCornerShape(11.dp))
+            .border(1.dp, Color(0xCCFFFFFF), RoundedCornerShape(18.dp))
             .clickable(onClick = onLaunch)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
