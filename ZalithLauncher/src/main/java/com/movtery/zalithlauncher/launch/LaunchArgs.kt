@@ -33,7 +33,7 @@ class LaunchArgs(
         argsList.addAll(getJavaArgs())
         argsList.addAll(getMinecraftJVMArgs())
         argsList.add("-cp")
-        argsList.add("${Tools.getLWJGL3ClassPath()}:$launchClassPath")
+        argsList.add(getOrderedLaunchClassPath())
 
         if (runtime.javaVersion > 8) {
             argsList.add("--add-exports")
@@ -47,6 +47,26 @@ class LaunchArgs(
         return argsList
     }
 
+    /**
+     * Keep Android-specific launcher LWJGL classes available while preferring
+     * the Minecraft profile's own STB binding. LWJGL changed the STB resize API
+     * between releases; loading the launcher's newer STB class first can cause
+     * NoSuchMethodError in mods compiled against the Minecraft LWJGL version.
+     */
+    private fun getOrderedLaunchClassPath(): String {
+        val minecraftLibraries = launchClassPath.split(File.pathSeparator)
+        val minecraftStbLibraries = minecraftLibraries.filter { entry ->
+            val file = File(entry)
+            file.isFile && file.name.startsWith("lwjgl-stb-") &&
+                file.extension.equals("jar", ignoreCase = true)
+        }
+
+        val launcherLibraries = Tools.getLWJGL3ClassPath().split(File.pathSeparator)
+        return (minecraftStbLibraries + launcherLibraries + minecraftLibraries)
+            .filter { it.isNotBlank() }
+            .distinct()
+            .joinToString(File.pathSeparator)
+    }
     private fun getJavaArgs(): List<String> {
         val argsList: MutableList<String> = ArrayList()
 
