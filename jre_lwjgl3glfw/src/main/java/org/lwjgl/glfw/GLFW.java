@@ -494,9 +494,6 @@ public class GLFW
     /* volatile */ public static GLFWWindowPosCallback mGLFWWindowPosCallback;
     /* volatile */ public static GLFWWindowRefreshCallback mGLFWWindowRefreshCallback;
     /* volatile */ public static GLFWWindowSizeCallback mGLFWWindowSizeCallback;
-    public static GLFWPreeditCallback mGLFWPreeditCallback;
-    public static GLFWIMEStatusCallback mGLFWIMEStatusCallback;
-    public static GLFWPreeditCandidateCallback mGLFWPreeditCandidateCallback;
 
     volatile public static int mGLFWWindowWidth, mGLFWWindowHeight;
 
@@ -803,28 +800,6 @@ public class GLFW
         GLFWWindowRefreshCallback lastCallback = mGLFWWindowRefreshCallback;
         if (cbfun == null) mGLFWWindowRefreshCallback = null;
         else mGLFWWindowRefreshCallback = GLFWWindowRefreshCallback.create(cbfun);
-
-        return lastCallback;
-    }
-
-    public static GLFWPreeditCallback glfwSetPreeditCallback(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("GLFWpreeditfun") GLFWPreeditCallbackI cbfun) {
-        GLFWPreeditCallback lastCallback = mGLFWPreeditCallback;
-        if (cbfun == null) mGLFWPreeditCallback = null;
-        else mGLFWPreeditCallback = GLFWPreeditCallback.create(cbfun);
-
-        return lastCallback;
-    }
-    public static GLFWIMEStatusCallback glfwSetIMEStatusCallback(@NativeType("GLFWwindow *") long window, @NativeType("GLFWimestatusfun") @Nullable GLFWIMEStatusCallbackI cbfun) {
-        GLFWIMEStatusCallback lastCallback = mGLFWIMEStatusCallback;
-        if (cbfun == null) mGLFWIMEStatusCallback = null;
-        else mGLFWIMEStatusCallback = GLFWIMEStatusCallback.create(cbfun);
-
-        return lastCallback;
-    }
-    public static GLFWPreeditCandidateCallback glfwSetPreeditCandidateCallback(@NativeType("GLFWwindow *") long window, @NativeType("GLFWpreeditcandidatefun") @Nullable GLFWPreeditCandidateCallbackI cbfun) {
-        GLFWPreeditCandidateCallback lastCallback = mGLFWPreeditCandidateCallback;
-        if (cbfun == null) mGLFWPreeditCandidateCallback = null;
-        else mGLFWPreeditCandidateCallback = GLFWPreeditCandidateCallback.create(cbfun);
 
         return lastCallback;
     }
