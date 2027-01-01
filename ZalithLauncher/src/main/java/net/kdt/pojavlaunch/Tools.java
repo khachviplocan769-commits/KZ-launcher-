@@ -445,14 +445,7 @@ public final class Tools {
             String libName = libItem.name;
             if (libName == null) continue;
 
-            // Keep Minecraft's Java STB binding on the classpath. The launcher's
-            // Android LWJGL bundle may use a newer STB API than mods were compiled
-            // against (for example, Meteor on Minecraft 1.21.4).
-            boolean isMinecraftStbBinding =
-                libName.startsWith("org.lwjgl:lwjgl-stb:") &&
-                libName.split(":").length == 3;
-
-            if ((libName.contains("org.lwjgl") && !isMinecraftStbBinding) ||
+            if (libName.contains("org.lwjgl") ||
                 libName.contains("jinput-platform") ||
                 libName.contains("twitch-platform")
             ) {
